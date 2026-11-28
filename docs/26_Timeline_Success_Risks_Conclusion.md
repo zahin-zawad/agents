@@ -20,10 +20,11 @@ The targets below are proposals to be agreed with the supervisor.
 
 | Area | Target |
 |---|---|
-| Response time | Under 10 seconds for 95% of messages |
+| Response time | Under 10 seconds after the customer's last message for 95% of replies, including the short wait for more messages (F44) |
 | Intent understanding accuracy | 90% or higher on the 50 to 100 message test set |
 | Price and stock errors | Zero (data always from the database) |
 | Handoff | All unclear, angry or refund chats passed to a human |
+| Angry customers | At least 90% of conversations that truly reach Level 4 or 5 in the test set are flagged, and a human responds within the target time (proposed) |
 | Order confirmation | Share of orders confirmed by the calling agent |
 | Recovered sales | Customers who bought after a price or free-delivery alert |
 | System reliability | No lost messages. Failures detected and alerted |
@@ -61,6 +62,10 @@ The targets below are proposals to be agreed with the supervisor.
 | Customer receives a message on a channel they did not agree to | Consent is stored per channel. The Policy Engine blocks messages without it |
 | One channel breaks (expired token, outage) | Channel health monitoring, alerts, queueing, and other channels continue to work |
 | Meta, X or LinkedIn app reviews take longer than planned | Start every approval early, in the order of the build plan, and test with admin and tester accounts meanwhile |
+| The agent replies too early to a customer who is still writing | Adaptive wait, longer wait for unfinished messages, and a restart if a message arrives before the reply is sent |
+| The wait makes replies feel slow | Short default wait (about 5 seconds), shorter for complete messages, none for buttons and angry messages, and the owner can change or switch it off |
+| Anger is missed or wrongly flagged (sarcasm, Banglish slang) | Test set with real examples, the fast heat check, leaning toward flagging, and owner-adjustable levels |
+| Hot conversations are not picked up in time | Alerts, a Claim button, response-time targets, escalation to the manager and then the backup contact |
 | A platform changes its API, rules or prices | Only that platform's profile changes. The test kit re-runs, the new version is rolled out to one shop first, and it can be rolled back (F43) |
 | A new platform needs something the adapter cannot do | Add the missing login or verification method to the adapter once, or use assist mode if the platform has no messaging API |
 | One adapter is a single point of failure | Run more than one copy, health checks, automatic restart, and a queue that holds messages (F23) |

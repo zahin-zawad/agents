@@ -28,8 +28,10 @@ These features let the owner control the system and see its results.
 | Business hours | Working hours, handoff messages, calling hours |
 | Agent style and personalization | Style preset (casual and short, balanced, professional and detailed), reply length, emoji use, greeting phrase, address style (Vaiya / Apu, Sir / Madam, or name only), sample replies, words to use or avoid, call voice, and how Banglish is answered (see F29) |
 | Rules and limits | Maximum discount, call rule, order approval mode, high-value order limit |
+| Message waiting time | Fast, Normal, Patient or Off, a maximum wait, and overrides for each channel (F44) |
+| Conversation temperature | Which levels trigger a handoff and alerts, who is alerted, response-time targets, and the backup contact (F45) |
 | Notifications | Telegram or email, and which events to receive |
-| Staff | Add or remove staff with roles |
+| Staff and managers | Add or remove staff and managers, and give them roles |
 
 **Daily work from the panel**
 - See all orders with status (new, confirmed, payment pending, shipped, delivered, cancelled, returned) and filter them.
@@ -59,6 +61,10 @@ These features let the owner control the system and see its results.
 | Handoffs | Number and reasons |
 | Channel breakdown | Conversations, orders, response time and conversion for each channel |
 | Cross-channel customers | Customers who contacted the shop on more than one channel |
+| Hot conversations | Number per day and channel, by level, with the main reasons (late delivery, wrong product, refund, agent did not understand) |
+| Time to first human response | For hot conversations, compared with the target |
+| Cooling and resolution | How many hot conversations were calmed, refunded, exchanged or lost |
+| Message batching | Average messages per batch, waiting time added, and AI calls and cost saved |
 | Call confirmations | Confirmed, cancelled, no answer |
 | Order outcomes | Delivered, returned, cancelled |
 
@@ -73,6 +79,8 @@ The owner also receives a **daily summary** by Telegram or email (F15). Reports 
 **What is logged for every message**
 - Time received, time replied and total response time.
 - Intent, language and confidence.
+- Batch size and the waiting time added (F44).
+- Conversation temperature level and score (F45).
 - Which handler ran and what facts were used.
 - Number of AI calls, AI tokens used and **AI cost** of the conversation.
 - Errors and retries.

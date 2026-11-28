@@ -17,6 +17,8 @@
 | F21 | Guardrails | Full: reply validator, injection protection, limits |
 | F29 | Personalization | Address titles (Vaiya, Apu, Sir, Madam) in chat, sample replies, and style checks in the validator |
 | F39 | Google Docs Knowledge Base and Style Guide Sync | Policy, FAQ, product details and style guide documents |
+| F44 | Message Batching | Adaptive wait (longer for unfinished messages, shorter for complete ones), and voice, image and document messages inside a batch |
+| F45 | Conversation Temperature | Scoring inside the understanding call, and the fast heat check. The Hot Board comes in Phase 3 |
 | F40 | Google Drive Files | Product images, and PDF catalogs and price lists with owner review |
 
 ## Deliverables
@@ -42,6 +44,8 @@
 - A style guide Doc is turned into a style profile that the owner can preview and approve.
 - Product images from a Drive folder are matched to products, and the agent can send a product photo where the channel allows it.
 - A PDF price list becomes a draft catalog that is applied only after the owner approves it.
+- An unfinished message (only "Hi", a half address, a lone product name) gets a longer wait than a complete question, and voice notes and images in a batch are included in the single reply.
+- On the test set of angry and calm messages (Bangla, English and Banglish, with slang and sarcasm), at least 90% of conversations that are truly Level 4 or 5 are flagged (proposed target). Strong anger signals skip the wait, and no extra AI call is used for temperature.
 
 ## Evidence to Collect
 

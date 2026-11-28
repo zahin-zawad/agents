@@ -53,6 +53,7 @@ Applications for each platform's approvals are submitted **at the start of Phase
 - A message that the platform's rules do not allow is blocked by the Policy Engine.
 - A human can take over from the unified inbox and reply through the right channel.
 - The channel's health status and token expiry are visible in the dashboard.
+- Message batching and conversation temperature work the same way on the channel. Where the profile says the platform reports typing, the wait continues while the customer types. A public complaint on a channel such as X is scored higher, because others can see it.
 
 **Per channel**
 - **Instagram:** a comment becomes one private reply, and an order is completed in Instagram DM.

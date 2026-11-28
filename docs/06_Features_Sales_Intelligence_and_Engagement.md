@@ -93,6 +93,7 @@ These features bring in new customers and recover customers who would otherwise 
 - Whether a message may be sent outside the reply window is decided per channel by the Channel Policy Engine (F31). On WhatsApp an approved message template and customer opt-in are required. On Instagram, one-time notifications and sponsored messages are not available. On Messenger, only the allowed message types are used. On X and LinkedIn, only paths the platform allows are used. The exact methods are confirmed against each platform's current policy during implementation.
 - Customer consent is **per channel**. Consent given on one channel does not allow messages on another (see F33).
 - The owner can turn alerts off per product or campaign.
+- No promotional message is sent to a customer whose conversation reached temperature Level 3 or higher in the last 7 days (F45).
 
 **Example**
 > A customer left because the delivery charge was 130 taka. The owner starts free delivery over 1500 taka this weekend. The agent messages: "This weekend delivery is free for orders above 1500 taka. Your Black Polo and the matching cap total 1650 taka. Shall I order them for you?"
@@ -116,6 +117,7 @@ These features bring in new customers and recover customers who would otherwise 
 - Maximum 2 reminders per order, sent only while the channel's reply window is open (24 hours on Messenger, Instagram and WhatsApp, see F31).
 - No reminders at night (default quiet hours: 10:00 PM to 8:00 AM). They are sent after quiet hours end, if still inside the window.
 - Reminders stop immediately if the customer says stop or cancels.
+- No reminder is sent while the customer's conversation is hot (temperature Level 3 or higher, F45).
 
 ---
 

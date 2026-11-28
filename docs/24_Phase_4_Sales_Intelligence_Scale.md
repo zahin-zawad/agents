@@ -59,6 +59,8 @@ For the first pilot days, the agent can run in **approval mode**, where the owne
 - The confirmation call starts with a greeting, uses the right title (Vaiya, Apu, Sir or Madam) or neutral wording when the title is unknown, and follows the shop's style.
 - An invoice PDF is created from the Google Docs template with the correct order data, and a quotation is never sent without the owner's approval.
 - The owner receives notifications by Gmail or Google Chat, and a Looker Studio report shows orders and daily results from the sheets.
+- An angry customer on a confirmation call is not pushed. The call ends politely, the temperature is raised, and the conversation appears on the Hot Board.
+- No follow-up or win-back message is sent to a customer who had a hot conversation in the last 7 days.
 - Pilot results are collected and compared with the "before" values.
 
 ## Evidence to Collect

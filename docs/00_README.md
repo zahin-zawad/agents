@@ -31,6 +31,11 @@ In version 5, each platform had its own connector. In version 7 there is **one a
 - The five channel documents (13 to 17) now describe **channel profiles**, each with a "Profile at a Glance" table.
 - The connection wizard, the Policy Engine rules, the costs and the standard error codes all come from the profile.
 
+**Two more features** (requested by the supervisor)
+
+- **F44 Message Batching.** Customers often write one thought in several short messages. The agent waits a few seconds, sees when the customer has finished, and sends **one** reply. The wait is decided by code (no AI call), it is longer for unfinished messages and shorter for complete ones, buttons and angry messages are never delayed, and the owner can change it per channel (document 04).
+- **F45 Conversation Temperature and the Hot Board.** The agent measures how upset a customer is on a five-level scale (Calm to Critical), with the reasons. Conversations that get hot are handed to a human and listed on the **Hot Board** in the dashboard, where the owner or a manager can claim, reply to and resolve them. Response-time targets, alerts and a manager role are included (document 07).
+
 Everything from earlier versions is kept: multi-channel platform with one dashboard (F32 to F35), Google integration (F36 to F42), personalization (F29), and all core features (F01 to F28).
 
 ## Contents
@@ -39,11 +44,11 @@ Everything from earlier versions is kept: multi-channel platform with one dashbo
 |---|---|---|
 | 1 | [Introduction](01_Introduction.md) | Problem, solution, users, goals, scope |
 | 2 | [System Overview](02_System_Overview.md) | Principles, architecture, how one message is processed, components, stack |
-| 3 | [Feature Index](03_Feature_Index.md) | The complete list of 43 features with phases |
-| 4 | [Conversation and Understanding](04_Features_Conversation_and_Understanding.md) | F01 to F09 |
+| 3 | [Feature Index](03_Feature_Index.md) | The complete list of 45 features with phases |
+| 4 | [Conversation and Understanding](04_Features_Conversation_and_Understanding.md) | F01 to F09, and F44 message batching |
 | 5 | [Orders and Fulfilment](05_Features_Orders_and_Fulfilment.md) | F10 to F15 |
 | 6 | [Sales Intelligence and Engagement](06_Features_Sales_Intelligence_and_Engagement.md) | F16 to F20 |
-| 7 | [Safety, Handoff and Reliability](07_Features_Safety_Handoff_and_Reliability.md) | F21 to F24 |
+| 7 | [Safety, Handoff and Reliability](07_Features_Safety_Handoff_and_Reliability.md) | F21 to F24, and F45 conversation temperature and the Hot Board |
 | 8 | [Owner Dashboard and Analytics](08_Features_Owner_Dashboard_and_Analytics.md) | F25 to F28 |
 | 9 | [Personalization](09_Features_Personalization.md) | F29 |
 | 10 | [Multi-Channel Platform](10_Features_Multi_Channel_Platform.md) | F30 to F35, with the Universal Social Adapter |
@@ -56,7 +61,7 @@ Everything from earlier versions is kept: multi-channel platform with one dashbo
 | 17 | [Channel Profile: LinkedIn](17_Channel_LinkedIn.md) | B2B leads, comments, messaging levels |
 | 18 | [Google Integration](18_Features_Google_Integration.md) | F36 to F42: Sheets, Docs, Drive, Gmail, Chat, Looker Studio |
 | 19 | [Google Sheet and Doc Templates](19_Google_Sheet_and_Doc_Templates.md) | How the owner's files should look |
-| 20 | [End-to-End Scenarios](20_End_to_End_Scenarios.md) | Ten complete examples |
+| 20 | [End-to-End Scenarios](20_End_to_End_Scenarios.md) | Twelve complete examples |
 | 21 | [Phase 1: Core Agent](21_Phase_1_Core_Agent.md) | Features, deliverables, done-when |
 | 22 | [Phase 2: Multimodal and Smarter AI](22_Phase_2_Multimodal_AI.md) | Features, deliverables, done-when |
 | 23 | [Phase 3: Production-Grade Engineering](23_Phase_3_Production_Engineering.md) | Features, deliverables, done-when |
@@ -68,9 +73,9 @@ Everything from earlier versions is kept: multi-channel platform with one dashbo
 
 | Phase | Focus | Features |
 |---|---|---|
-| Phase 1 | Core agent and order taking (Facebook profile first, Google Sheets for data) | F01, F02, F03, F09, F10, F11, F15, F25, F29, F30, F31, F36, F37, F38, F43 |
-| Phase 2 | Multimodal and smarter AI, Google Docs and Drive | F02, F04, F05, F06, F07, F08, F21, F29, F39, F40 |
-| Phase 3 | Production-grade engineering | F22, F23, F24, F25, F27, F32, F34, F36 |
+| Phase 1 | Core agent and order taking (Facebook profile first, Google Sheets for data) | F01, F02, F03, F09, F10, F11, F15, F25, F29, F30, F31, F36, F37, F38, F43, F44 |
+| Phase 2 | Multimodal and smarter AI, Google Docs and Drive | F02, F04, F05, F06, F07, F08, F21, F29, F39, F40, F44, F45 |
+| Phase 3 | Production-grade engineering | F22, F23, F24, F25, F27, F32, F34, F36, F45 |
 | Phase 4 | Sales intelligence, integrations and pilot (Facebook) | F12, F13, F14, F16 to F20, F26, F28, F29, F38, F41, F42 |
 | Phase 5 | More channel profiles on the same adapter, one dashboard | F30 to F35, F43 on all channels, F36 to F42 per shop |
 

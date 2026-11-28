@@ -40,10 +40,16 @@ Customers on:  Facebook · Instagram · WhatsApp · X · LinkedIn · any new pla
         ↑ channel profiles (configuration, one per platform)
                               ↓  (queue)
 ┌─────────────────────────────────────────────────┐
+│  PYTHON: Message Batcher (Redis timers)         │
+│  Waits until the customer has finished writing, │
+│  then passes the messages on together (F44)     │
+└─────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────┐
 │  PYTHON: Agent Service                          │
 │  1. Load customer profile and conversation      │
 │  2. Convert voice / image / document            │
-│  3. Gemini call 1: understand message           │
+│  3. Gemini call 1: understand + temperature     │
 │  4. Run the right handler (code)                │
 │  5. Gemini call 2: write the reply (shop style) │
 │  6. Validate the reply against facts            │
@@ -65,7 +71,7 @@ Customers on:  Facebook · Instagram · WhatsApp · X · LinkedIn · any new pla
         ⇅  the owner edits these files in Google
    Google Sheets · Google Docs · Google Drive
                               ↓
-   ONE DASHBOARD: unified inbox · human handoff · owner notifications
+   ONE DASHBOARD: unified inbox · Hot Board · human handoff · alerts
                   channel health · Google sync status · analytics · costs
                               ↓
                   Logging and monitoring
@@ -80,15 +86,16 @@ This is the path every customer message follows.
 | 1 | Universal Social Adapter (Rust) | The platform (Facebook, Instagram, WhatsApp, X, LinkedIn or any other) sends the event to the adapter's webhook. The adapter finds that channel's profile and checks the event with the verification method the profile names. Invalid requests are rejected |
 | 2 | Universal Social Adapter | It ignores the shop's own messages and receipts (as the profile says), removes duplicates by message ID, tags the event with its channel and shop, and applies rate limiting |
 | 3 | Universal Social Adapter | It converts the event to the common message format using the profile's mapping rules, replies "200 OK" to the platform immediately, and puts the message in the queue |
-| 4 | Python agent | A worker takes the message, already in the common message format, from the queue. The worker then loads the customer's conversation state (current product, order progress, recent messages, summary) |
-| 5 | Python agent | If the message is a voice message, image or document, it is converted to text or structured data first (features F05, F06, F07) |
-| 6 | Python agent | **Gemini call 1 (Understand):** returns the language, intent, details such as product, size and quantity, sentiment, and a confidence score, as structured data |
-| 7 | Python agent | **Code handler:** based on the intent, normal code looks up the database, runs the order steps, calculates charges or searches the knowledge base. This produces a set of verified facts |
-| 8 | Python agent | **Gemini call 2 (Reply):** writes a natural, human-like reply in the customer's language using only the verified facts, following the shop's style profile (length, tone, address title and greeting, see F29) |
-| 9 | Python agent | **Validator:** checks that every number in the reply (price, stock, charge, total) matches the verified facts. It also checks the greeting, length limit and style rules (F29). If a check fails, it regenerates once, then falls back to a safe template reply |
-| 10 | Python agent | The Channel Policy Engine checks that the reply is allowed (reply window, message type, opt-in, budget). The reply then goes to the Universal Social Adapter, which turns it into that platform's request using the channel profile and sends it (F30, F31) |
-| 11 | Python agent | The conversation state is saved, and the message, decision, time taken and AI cost are logged |
-| 12 | Background | Follow-ups, notifications, calls and courier actions run as background jobs if needed |
+| 4 | Python agent (batcher) | The **message batcher** holds the customer's messages. A fast check (code only, no AI) decides how long to wait. Each new message from the same customer restarts a short quiet timer. When the customer has been quiet for a few seconds, the messages are passed on **together as one batch**. Buttons and strong anger signals are not delayed (F44, F45) |
+| 5 | Python agent | A worker takes the batch, already in the common message format. The worker then loads the customer's conversation state (current product, order progress, recent messages, summary) |
+| 6 | Python agent | If the message is a voice message, image or document, it is converted to text or structured data first (features F05, F06, F07) |
+| 7 | Python agent | **Gemini call 1 (Understand):** returns the language, intent, details such as product, size and quantity, sentiment, the conversation temperature (F45), and a confidence score, as structured data |
+| 8 | Python agent | **Code handler:** based on the intent, normal code looks up the database, runs the order steps, calculates charges or searches the knowledge base. This produces a set of verified facts |
+| 9 | Python agent | **Gemini call 2 (Reply):** writes a natural, human-like reply in the customer's language using only the verified facts, following the shop's style profile (length, tone, address title and greeting, see F29) |
+| 10 | Python agent | **Validator:** checks that every number in the reply (price, stock, charge, total) matches the verified facts. It also checks the greeting, length limit and style rules (F29). If a check fails, it regenerates once, then falls back to a safe template reply |
+| 11 | Python agent | The Channel Policy Engine checks that the reply is allowed (reply window, message type, opt-in, budget). The reply then goes to the Universal Social Adapter, which turns it into that platform's request using the channel profile and sends it (F30, F31) |
+| 12 | Python agent | The conversation state is saved, the temperature board is updated (F45), and the messages, decision, time taken and AI cost are logged |
+| 13 | Background | Follow-ups, notifications, calls and courier actions run as background jobs if needed |
 
 A message uses at most **two Gemini calls**. Everything between them is normal code. This keeps the system accurate, fast and cheap.
 
@@ -98,6 +105,8 @@ A message uses at most **two Gemini calls**. Everything between them is normal c
 |---|---|---|
 | Universal Social Adapter | Rust | The one adapter for all platforms. Receives and verifies events, converts them to the common message format, sends replies, refreshes tokens, retries and rate limits (F01, F30) |
 | Channel profiles | Configuration files | One per platform. Hold the login method, verification, event mapping, send requests, capabilities, rules, limits, costs and setup steps (F43) |
+| Message batcher | Python and Redis | Collects the messages a customer sends in a row, waits until the customer is quiet, and passes them on together (F44) |
+| Temperature monitor | Python | Scores how upset a customer is, and feeds the Hot Board in the dashboard (F45) |
 | Queue and cache | Redis | Hold events, duplicate keys, short-term session data |
 | Agent worker | Python | Understand, decide, reply (the pipeline above) |
 | Order engine | Python | Controlled order steps, stock reservation, totals |

@@ -76,6 +76,7 @@ Both replies contain the same facts. Only the wording changes.
 - A customer can ask for a different length, for example "short e bolen" or "details e bolen". The agent adapts for that chat within the owner's limits.
 - The agent avoids repeating the same sentence again and again, so the conversation feels natural.
 - If a customer sincerely asks "Are you a bot?", the agent answers honestly that it is the shop's AI assistant.
+- When a conversation is hot (F45), the agent uses a calm, short and caring tone whatever the style preset is, with no emoji and no jokes. The greeting rule and the respectful "আপনি" still apply.
 
 ---
 

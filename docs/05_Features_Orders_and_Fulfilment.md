@@ -48,6 +48,7 @@ Address: House 12, Road 5, Mirpur, Dhaka
 - **Returning customers:** saved details are offered for reuse (F04).
 - **Channel differences:** buttons (Confirm / Edit / Cancel) are shown where the channel supports them. Where it does not, the customer types "Confirm", "Edit" or "Cancel" and the agent explains this. On WhatsApp the customer's phone number is already known and is only confirmed.
 - Orders can only be confirmed through the Confirm button or a clear "yes". Never through a free-text guess.
+- **Details in pieces:** customers often send name, phone and address in separate short messages. The batcher groups them (F44), the order engine reads all the details in the batch, and the agent asks only for what is still missing.
 
 **If something goes wrong:** If the product goes out of stock before confirmation, the agent tells the customer and suggests alternatives. If saving the order fails, the customer is told the shop team will confirm shortly and the owner is alerted (F23).
 
@@ -126,6 +127,7 @@ Address: House 12, Road 5, Mirpur, Dhaka
 | Wants a change (address, quantity) | A message is sent in Messenger to collect the change, and the owner is notified |
 | No answer | Retry up to 2 more times later. Then a Messenger confirmation message is sent |
 | Unclear answer | Handed to a human (F22) |
+| Angry or abusive | The agent apologises briefly and ends the call. The conversation temperature is raised (F45), the conversation appears on the Hot Board, and a human takes over |
 
 6. The call result and a short transcript are saved to the order.
 
@@ -176,6 +178,7 @@ Address: House 12, Road 5, Mirpur, Dhaka
 | New order | Order ID, items, total, address, payment method | 1 |
 | System failure | What failed and which customer was affected | 1 |
 | Handoff request | Customer, reason, last messages, suggested reply | 3 |
+| Hot conversation | Customer, channel, temperature level, reasons, summary and a link to the Hot Board | 3 |
 | Payment claimed | Order ID, amount, TrxID, Verify / Reject buttons | 4 |
 | Call result | Confirmed, cancelled, changed or no answer | 4 |
 | Courier problem | Booking failed or parcel returned | 4 |

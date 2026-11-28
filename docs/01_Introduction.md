@@ -25,6 +25,8 @@ An AI-powered sales and order assistant that works on Facebook, Instagram, Whats
 | Handles the whole order | Takes the order, calculates the delivery charge, handles payment, confirms by phone call, books the courier and notifies the owner |
 | Brings customers back | Replies to comments and moves them to Messenger, follows up on abandoned orders and restocks, and alerts customers when a price offer or free delivery removes the reason they left |
 | Stays safe | Hands the chat to a human when things go wrong, and logs everything |
+| Lets customers finish | Waits a few seconds when a customer writes in several short messages, then sends one reply to everything |
+| Notices angry customers | Measures how upset a customer is (conversation temperature), and lists hot conversations on the dashboard for the owner or a manager to handle |
 | Gives visibility | Shows the owner analytics and tracks response time, AI cost per conversation and failure rate |
 | Works on every channel | The same agent answers on Facebook, Instagram, WhatsApp, X and LinkedIn. The owner connects the channels and controls everything from one dashboard, with one inbox for all conversations. A single Universal Social Adapter connects every platform, so adding a new platform needs only a configuration profile, not new code |
 | Works with Google | Reads the shop's products, prices and stock from Google Sheets, and its policies and style guide from Google Docs. Uses product images and catalogs from Google Drive. Writes orders and reports back to Google Sheets |

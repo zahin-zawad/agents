@@ -57,7 +57,7 @@ The adapter (F30) is the only part of the system that talks to social media plat
 | **Inbound** | How the platform's events are verified (the method, header and secret reference), the one-time webhook handshake, which events to accept, which to ignore (own messages, receipts), and the **mapping rules** that turn each event into the common message format | F01, F30 |
 | **Outbound** | For every action (send text, send buttons, send image, send document, public reply, private reply, send template), the request to make: method, address, headers, body, and how to read the message ID from the response | F30 |
 | **Media** | How to download a file the customer sent, how to upload one, size and type limits | F05, F06, F07, F40 |
-| **Capabilities** | What the channel supports: buttons, voice, images, documents, public comments, private reply, templates, maximum message length | Agent, F30 |
+| **Capabilities** | What the channel supports: buttons, voice, images, documents, public comments, private reply, templates, maximum message length, whether the platform tells the business when a customer is typing, and whether the business can show a typing indicator | Agent, F30 |
 | **Policy** | The reply window, routes outside the window (templates, tags, human period), opt-in rules, required notices, human escalation rules | Policy Engine (F31) |
 | **Limits** | Request rate limits and concurrency | Adapter |
 | **Costs** | The price model (per message, per request, free amounts) and a reference to the current rate card | F35 |

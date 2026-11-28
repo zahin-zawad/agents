@@ -47,6 +47,7 @@ Supported channels: **Facebook, Instagram, WhatsApp, X and LinkedIn.** Each chan
 | Private reply | Can I start a private chat from a comment? |
 | Reply window | How long can I reply after the customer's last message? |
 | Maximum reply length | How long can a message be? |
+| Typing | Does the platform tell me when the customer is typing, and can I show a typing indicator? (F44) |
 
 5. **The agent writes a channel-neutral reply** (text, optional choices, optional attachments). The adapter turns it into buttons where the profile says they are supported, or into a numbered text list where they are not.
 6. **Standard error codes.** Each platform's errors are mapped by the profile to the same codes (`rate_limited`, `auth_expired`, `window_closed`, `invalid_recipient`, `content_rejected`, `platform_down`, `unknown`). The Policy Engine and the reliability features (F23) react the same way on every channel.
@@ -132,6 +133,7 @@ Supported channels: **Facebook, Instagram, WhatsApp, X and LinkedIn.** Each chan
 6. **Assignment and notes:** staff can take a conversation, assign it, and add internal notes the customer never sees.
 7. **Assist mode** (used where a channel does not allow automated sending, see LinkedIn in document 17): the agent writes a draft and the human copies it into the platform.
 8. **One home screen:** today's conversations, orders, response time, channel health and unanswered questions, with a split by channel.
+9. **Hot Board:** conversations with a high temperature are listed on their own board, sorted by heat and waiting time, and can be claimed and handled by the owner or a manager (F45).
 
 **Rules**
 - One login, with roles: owner (everything) and staff (inbox, orders and customers only).

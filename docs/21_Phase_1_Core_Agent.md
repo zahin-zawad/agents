@@ -19,6 +19,7 @@
 | F29 | Personalization | Style presets (casual and short, balanced, professional and detailed) and the greeting rule, set in the configuration file |
 | F30 | Universal Social Adapter | One adapter with the common message format, starting with the Facebook profile |
 | F43 | Adapter Profile Library and Test Kit | The profile format, the Facebook profile and the test kit |
+| F44 | Message Batching | Basic: a fixed quiet time (about 5 seconds), no wait for button taps, and one reply for the whole batch |
 | F31 | Channel Policy Engine | Facebook rules: 24-hour window, message types, private replies |
 | F36 | Google Connection and Access | Basic: the owner shares the Google files with the system |
 | F37 | Google Sheets Catalog and Business Data Sync | Products, stock, offers and delivery rules, with column mapping and checks |
@@ -46,6 +47,8 @@ Voice, images, documents, knowledge base, payment methods other than COD, callin
 - Invalid phone numbers and incomplete addresses are rejected and asked again.
 - Every new chat starts with a greeting, and replies follow the chosen style preset (short and casual, or long and professional).
 - The Facebook channel works through the Universal Social Adapter and its profile, so another channel can be added later with only a new profile and no change to the adapter or the agent logic.
+- Four short messages sent in a row get **one** combined reply after the quiet time, not four replies. A button tap is answered at once. A message that arrives after the batch closed but before the reply is sent is added to the batch and the first draft is discarded.
+- If the timer service is stopped, messages are answered one by one and none is lost.
 - The adapter test kit runs against a mock platform and passes: verification, receive, duplicate event, send, rate limit, expired token and closed reply window.
 - The Policy Engine blocks a test message that is outside Facebook's reply window.
 - A price changed in the Google Sheet is used by the agent after the next sync (default: within 5 minutes). Rows with errors are skipped and reported, and never reach customers.

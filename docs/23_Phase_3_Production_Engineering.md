@@ -14,6 +14,7 @@
 | F25 | Shop Setup and Owner Controls | Full web panel, including a style preview (F29) |
 | F32 | Unified Inbox and Single Dashboard | Inbox with one channel (Facebook) at this stage. The design already supports many channels |
 | F34 | Channel Connection and Health | Connection status and token expiry for Facebook |
+| F45 | Conversation Temperature and the Hot Board | The Hot Board, alerts, claim and resolve, response-time targets, and the manager role |
 | F36 | Google Connection and Access | Full: Sign in with Google, file picker, health status, and disconnect |
 | F27 | Logging, Cost Tracking and Monitoring | Full |
 
@@ -40,6 +41,9 @@
 - The owner sees all Facebook conversations in the dashboard inbox, can reply from it, and sees the connection status and token expiry.
 - The owner connects Google with Sign in with Google, picks the exact files, sees the sync status, and can disconnect. After disconnecting, the system no longer reads or writes those files.
 - A sync failure, a held sync and a revoked Google permission each show a clear alert.
+- A conversation that reaches Level 4 appears on the Hot Board with its summary and suggested reply, the owner and managers are alerted, and someone can claim it, reply and resolve it from the dashboard. A case nobody claims is escalated after the target time, and then to the backup contact.
+- A Level 5 conversation stops AI replies at once and sends an urgent alert.
+- A manager can handle the Hot Board without access to the owner's settings.
 
 ## Evidence to Collect
 

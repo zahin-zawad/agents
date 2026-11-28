@@ -55,6 +55,8 @@ This document compares the five channels side by side. All five use the **same U
 ## 12.5 Rules That Apply to Every Channel
 
 - All channels are connected through the same Universal Social Adapter. Only the channel profile differs.
+- Most platforms do not tell the business when a customer is typing, so the agent waits a short quiet time after the customer's last message before it replies (F44).
+- Every conversation is scored for temperature on every channel, and hot ones appear on the Hot Board (F45).
 - Every first reply starts with a greeting (F29).
 - Prices, stock and totals come only from the database (F21).
 - Every outgoing message passes the Channel Policy Engine (F31).

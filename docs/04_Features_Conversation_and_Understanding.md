@@ -70,7 +70,7 @@ These features decide how the system receives, understands and answers customer 
 **Trigger:** Every customer message, after any voice, image or document conversion.
 
 **How it works**
-1. Gemini call 1 receives the latest message, the last few messages and the current order state.
+1. Gemini call 1 receives the customer's latest messages (the whole batch, if the customer wrote several in a row, F44), the last few messages and the current order state.
 2. It returns structured data like this:
 
 ```json
@@ -80,7 +80,7 @@ These features decide how the system receives, understands and answers customer 
   "product_text": "black polo",
   "variant": { "size": "M", "color": "black" },
   "quantity": null,
-  "sentiment": "neutral",
+  "temperature": { "level": 1, "score": 8, "emotion": "calm", "reasons": [] },
   "confidence": 0.92
 }
 ```
@@ -154,6 +154,7 @@ These features decide how the system receives, understands and answers customer 
 - Maximum length: 2 minutes (default).
 - Replies are sent as text.
 - Voice messages are supported where the channel delivers them (Messenger, Instagram and WhatsApp). Other channels are handled in their own documents.
+- A voice message counts as one message in a batch (F44). It is transcribed while the system waits, so no time is lost.
 
 **If something goes wrong:** If the audio is unclear or empty, the agent says it could not hear properly and asks the customer to repeat or type the message.
 
@@ -240,6 +241,57 @@ These features decide how the system receives, understands and answers customer 
 **Example**
 > **Customer:** "Black polo size M ache? dam koto?"
 > **Agent:** "Yes, the black polo in size M is available. The price is 850 taka. Would you like to order it?"
+
+---
+
+## F44 Message Batching: Waiting for the Customer to Finish (Phase 1 basic, Phase 2 adaptive)
+
+**Purpose:** Many customers write one thought in several short messages ("Hi", "black polo", "M size ache?", "dam koto?"). Replying to every message looks robotic, confuses the customer and wastes AI cost. The agent waits briefly, lets the customer finish, and then sends **one reply** to everything.
+
+**Trigger:** A customer message arrives in a conversation, on any channel.
+
+**How it works**
+1. A message arrives, already checked for duplicates by the adapter (F01), and joins the conversation's **batch**. A batch holds the messages one customer sends in a row.
+2. A **fast check** (code only, no AI) decides how long to wait after this message:
+
+| Kind of message | Wait after the message (default) |
+|---|---|
+| Button tap, Confirm or Cancel, a clear request for a human, or a strong anger or urgent signal (F45) | **No wait** |
+| A complete message (a full question or request) | About 3 seconds |
+| Anything else | About 5 seconds |
+| A message that looks unfinished: only a greeting, ends with a comma or "and" ("ar", "ebong"), half an address or phone number, a lone product name, a photo or voice note with no text, or "wait" ("ektu", "ek minute") | About 8 seconds |
+
+3. A **quiet timer** starts. Every new message from the same customer in the same conversation **restarts** the timer, using the wait for the newest message.
+4. The batch **closes** when the timer ends, or when a limit is reached: the **maximum wait** (default: 20 seconds after the first message in the batch) or the **maximum batch size** (default: 10 messages).
+5. The closed batch goes to the agent as **one input**. Voice notes, images and documents in the batch are transcribed or read while the system waits (F05, F06, F07), so no time is lost.
+6. Gemini call 1 reads all the messages together, in order, with their times (F03). It finds every intent and detail in the batch. If the customer corrected themselves ("size M... no, L"), the latest message wins, and the agent confirms if it is unclear.
+7. The handler runs once, and Gemini call 2 writes **one reply** that answers everything in the order the customer asked. The greeting is included if the chat is new (F29).
+8. **Late messages:** if a new message arrives after the batch closed but before the reply is sent, the draft is thrown away, the new message joins the batch, and the batch is processed again. This can happen at most twice for one batch. Once the reply has been sent, a new message starts a new batch.
+9. **Typing:** most platforms do not tell the business when a customer is typing, so the timer is used. Where a channel profile says the platform reports typing (F43), the wait continues while the customer is typing. Where the platform allows it, the agent shows a typing indicator after the batch closes.
+
+**Settings** (the owner, F25): Fast, Normal, Patient or Off (reply to every message at once), a maximum wait, and a different setting for each channel. For example, Patient on WhatsApp, where customers often write in pieces.
+
+**Rules**
+- The wait is decided by code. **No AI call is made while waiting.** Batching also saves cost, because one batch needs one understanding call and one reply instead of one pair for every message.
+- The agent **always replies** once the maximum wait is reached, even if the customer is still writing. Later messages form a new batch.
+- Messages are never lost or reordered. One conversation is handled by one worker at a time, so replies cannot go out of order.
+- The reply window and the channel rules (F31) apply to the whole batch. The window opens with the first message.
+- In Human mode (F22), the messages are shown to the person at once, with no waiting. In Approval mode (F32), the draft is prepared after the batch closes.
+- Order details sent in pieces (name, phone, address) are collected from the whole batch, and the agent asks only for what is still missing (F10).
+- Target: the reply arrives within 10 seconds after the customer's **last** message, including the wait.
+
+**If something goes wrong:** If the timer service (Redis) is not available, messages are processed at once, one by one, so none is lost, and an alert is sent. A stuck batch lock is released after 60 seconds.
+
+**Example**
+
+> 10:00:00 Customer: "Hi"
+> 10:00:03 Customer: "black polo"
+> 10:00:05 Customer: "M size ache?"
+> 10:00:08 Customer: "dam koto?"
+> 10:00:11 The customer has been quiet for 3 seconds. The batch closes with 4 messages.
+> 10:00:13 Agent: "Assalamu Alaikum! Yes, the black polo in size M is available. The price is 850 taka. Would you like to order it?"
+
+Without batching, the customer would have received four separate replies.
 
 ---
 

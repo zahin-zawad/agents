@@ -60,7 +60,7 @@ These scenarios show how the features work together. Each step shows what the cu
 
 | Step | Customer sees | Behind the scenes |
 |---|---|---|
-| 1 | Customer: "Product ta bhanga! Taka ferot chai!" | F03 detects a complaint, angry sentiment and a refund request |
+| 1 | Customer: "Product ta bhanga! Taka ferot chai!" | F03 detects a complaint and a refund request, and F45 scores the conversation temperature as Level 4 (Angry) |
 | 2 | Agent: "I am very sorry about this. I am connecting you with our team now." | F22 triggers a handoff. The chat is switched to Human mode |
 | 3 | No more automatic replies | The agent stops. Follow-ups for this customer are paused |
 | 4 | The owner receives a Telegram message | F15 sends the customer, reason, summary, last messages and a suggested reply |
@@ -164,6 +164,41 @@ Only the wording and length differ. The facts and rules stay exactly the same.
 | 6 | A customer on ExampleChat asks: "Price of the black polo?" The agent answers in the shop's style, with a greeting | The same agent, Policy Engine and order engine are used. The adapter code and the agent code were **not changed** |
 | 7 | The order summary shows "Reply 1 to confirm, 2 to edit, 3 to cancel" | The profile says buttons are not supported, so the adapter uses numbered text options |
 | 8 | The dashboard now shows ExampleChat next to the other channels, with its health, costs and results | One adapter, one dashboard. The channel breakdown (F26) includes it automatically |
+
+---
+
+## Scenario 11: A Customer Who Writes in Many Short Messages
+
+**Situation:** Rafiq writes to the shop on Messenger, but in small pieces.
+
+| Step | Customer sees | Behind the scenes |
+|---|---|---|
+| 1 | Rafiq sends "Hi". No reply yet | The batcher (F44) starts a timer. A lone greeting looks unfinished, so the wait is about 8 seconds. No AI call is made |
+| 2 | 3 seconds later: "black polo". Still no reply | The timer restarts. A lone product name looks unfinished |
+| 3 | Then "M size ache?" and "dam koto?" | Each message restarts the timer. The last one is a complete question, so the wait is about 3 seconds |
+| 4 | Rafiq sees the typing indicator, then **one** reply: "Assalamu Alaikum! Yes, the black polo in size M is available. The price is 850 taka. Would you like to order it?" | After 3 quiet seconds the batch closes with 4 messages. One understanding call and one reply were used instead of four of each |
+| 5 | Rafiq sends "nibo", then "Rafiq", "01712345678", "Mirpur, Dhaka" in 6 seconds | One batch. The order engine (F10) reads the name, phone and address together |
+| 6 | **One** reply: the order summary with Confirm, Edit and Cancel buttons | The agent asked for nothing that was already in the batch |
+| 7 | Rafiq taps **Confirm** and gets an answer at once | A button tap is never delayed |
+| 8 | The owner's dashboard shows "Average 3.2 messages per batch. 61 replies saved today" | F27 logs the batch size and waiting time. F26 shows the savings |
+
+---
+
+## Scenario 12: A Hot Conversation Handled from the Dashboard
+
+**Situation:** Shirin's parcel is three days late. She writes angrily on Facebook.
+
+| Step | What happens | Behind the scenes |
+|---|---|---|
+| 1 | Shirin sends three messages in 10 seconds: "3 din hoye gelo product ashe nai!!", "Ki rokom service eta??", "Taka ferot den ekhoni!!!" | The fast heat check (F45) sees "!!!", "??" and a refund demand. The batching wait is skipped |
+| 2 | The agent replies once: "I am very sorry about the delay, Shirin Apu. I am connecting you with our manager right now so this is solved quickly." | Gemini call 1 returns Level 4 (Angry), score 84, reasons: late delivery, refund request. F22 hands over, and the chat switches to Human mode |
+| 3 | The owner and manager get a Telegram alert: "Hot conversation: Shirin (Facebook), Level 4, late delivery, order ORD-1042 (1,850 taka). Open the Hot Board" | F15 sends the alert. The 15-minute response target starts |
+| 4 | On the Hot Board, a red card is at the top with the summary, the last messages, the courier tracking ("in transit"), a suggested reply, and the options the policy allows (reship or refund) | The card is built from the conversation, the order and the knowledge base |
+| 5 | The manager presses **Claim**, writes a reply from the dashboard, and offers to reship the parcel today | The reply goes through the Policy Engine and the Facebook profile. The status becomes Claimed and the alert timer stops |
+| 6 | Shirin answers "Okay, thanks" twice | The temperature cools slowly, from Level 4 to Level 3, and then to Level 2 after three calm messages |
+| 7 | The manager presses **Resolve** with the outcome "courier issue, reshipped" | The case is closed. The dashboard records a first human response in 6 minutes |
+| 8 | Later that week the owner starts a sale. Shirin gets no sale message | F18 skips customers who had a hot conversation in the last 7 days |
+| 9 | The weekly report shows "Late delivery: 7 of 12 hot conversations, mostly one courier" | F26 shows the causes, so the owner can raise the problem with the courier |
 
 ---
 
