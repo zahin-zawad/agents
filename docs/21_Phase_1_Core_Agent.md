@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # Phase 1: Core Agent that Does Real Work
 

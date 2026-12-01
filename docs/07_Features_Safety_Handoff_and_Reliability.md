@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # 7. Features: Safety, Handoff and Reliability
 
@@ -27,6 +27,8 @@ These features make the system safe to use with real customers and real money.
 | **Style limits** | Personalization (F29) changes only wording. It can never change a price, policy, rule or limit |
 | **Channel safety** | The agent never sends a message that the channel's rules do not allow. The Channel Policy Engine (F31) checks every outgoing message |
 | **Calm under pressure** | When a conversation is hot (F45), the agent stays calm, never argues, never promises refunds or compensation outside the owner's rules, and hands over to a human |
+| **Live sale limits** | In a live sale, products, live prices and quantity limits come only from the session the owner set up. Stock is locked by code, so it can never be oversold (F46) |
+| **Honest reviews** | The agent asks for honest feedback, never rewards only good ratings, and uses only testimonials that the customer allowed and the owner approved (F47) |
 | **Abuse handling** | Abusive messages get one polite warning, then the chat is handed to a human |
 
 **Example**
@@ -79,6 +81,7 @@ These features make the system safe to use with real customers and real money.
 | Server restarts | Services restart automatically. Queued events are not lost |
 | A channel's access token expires or access is removed | Daily token check for every channel, with an alert 7 days before expiry and a guide to renew it. The channel shows as Warning or Disconnected in the dashboard (F34) |
 | One channel goes down | Other channels keep working. Messages for the broken channel wait in the queue and are sent when it recovers, if still allowed by the channel's rules |
+| Live comments stop arriving during a live sale | The system catches up by reading the live video's comments directly, in order. The host sees a warning on the Live Control screen (F46) |
 | A channel's rate limit is reached | Messages are queued and sent at the allowed rate. Replies to customers have priority over follow-ups |
 | A Google file cannot be read (access removed, file deleted, Google down) | The agent keeps using the last good copy in the database. The sync shows Warning in the dashboard and the owner is alerted |
 | A Google Sheet has wrong data (missing prices, broken columns, many rows deleted) | Invalid rows are skipped and reported. If too much would change at once, the sync is held and the owner is asked to approve |

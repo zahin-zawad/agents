@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # Timeline, Success Measures, Risks and Conclusion
 
@@ -34,6 +34,8 @@ The targets below are proposals to be agreed with the supervisor.
 | Cost control | Cost per channel tracked, and budget alerts working |
 | Google sync | A change in a Google Sheet or Doc reaches the agent within the agreed time (default: 5 minutes), and invalid data never reaches customers |
 | One adapter | A new platform can be added with a profile and the test kit only, shown with a mock platform |
+| Live sales | Zero overselling, and each live comment processed within 3 seconds |
+| After-sales | Delivery check-in response rate, average rating, and repeat orders from reminders and referrals are measured in the pilot |
 
 ## Risks and Solutions
 
@@ -62,6 +64,12 @@ The targets below are proposals to be agreed with the supervisor.
 | Customer receives a message on a channel they did not agree to | Consent is stored per channel. The Policy Engine blocks messages without it |
 | One channel breaks (expired token, outage) | Channel health monitoring, alerts, queueing, and other channels continue to work |
 | Meta, X or LinkedIn app reviews take longer than planned | Start every approval early, in the order of the build plan, and test with admin and tester accounts meanwhile |
+| Live comments arrive faster than expected (hundreds a minute) | A queue, a fast code parser, a stock lock, and a test with a replayed live recording |
+| Two buyers claim the last item at the same moment | Stock is locked in the database, claims are served in comment-time order, and a waitlist takes the rest |
+| Private replies to live comments are limited by the platform | Check Meta's current rules, use a public reply as a fallback, and show failed messages to the host |
+| Buyers claim an item and never confirm | A hold timer, a reminder, a waitlist, and advance payment for first-time buyers if the owner wants it |
+| After-sales messages feel like spam or break platform rules | Consent for each channel, the Policy Engine, a 7-day limit, quiet hours, and stop on request |
+| Pushed or fake reviews | Ask for honest feedback only, never reward good ratings only, and use only owner-approved testimonials that the customer allowed |
 | The agent replies too early to a customer who is still writing | Adaptive wait, longer wait for unfinished messages, and a restart if a message arrives before the reply is sent |
 | The wait makes replies feel slow | Short default wait (about 5 seconds), shorter for complete messages, none for buttons and angry messages, and the owner can change or switch it off |
 | Anger is missed or wrongly flagged (sarcasm, Banglish slang) | Test set with real examples, the fast heat check, leaning toward flagging, and owner-adjustable levels |

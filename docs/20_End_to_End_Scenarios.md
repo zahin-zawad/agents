@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # 9. End-to-End Scenarios
 
@@ -199,6 +199,41 @@ Only the wording and length differ. The facts and rules stay exactly the same.
 | 7 | The manager presses **Resolve** with the outcome "courier issue, reshipped" | The case is closed. The dashboard records a first human response in 6 minutes |
 | 8 | Later that week the owner starts a sale. Shirin gets no sale message | F18 skips customers who had a hot conversation in the last 7 days |
 | 9 | The weekly report shows "Late delivery: 7 of 12 hot conversations, mostly one courier" | F26 shows the causes, so the owner can raise the problem with the courier |
+
+---
+
+## Scenario 13: A Live Sale on Facebook
+
+**Situation:** The shop sells during a Facebook Live on Friday night, with 20 Black Polos set aside for the live.
+
+| Step | What happens | Behind the scenes |
+|---|---|---|
+| 1 | Before the live, the owner creates a live session with three products, their live prices and live stock, a 30-minute hold time, and a limit of 3 pieces for each customer | F46 and F25. Stock for the live is set aside |
+| 2 | The host opens Live Control on a phone and taps "Now showing: Black Polo" | The system now links comments to this product |
+| 3 | Viewers comment "M 2 pcs", "nibo L", "booked", and "dam koto?" within seconds | The adapter delivers the comments (F30). A fast parser reads the claims. The price question is answered from the session data, and is not counted as an order |
+| 4 | The Live Control feed shows each claim as Reserved, and the stock left drops from 20 to 16 | Stock is reserved by a database lock, in the order of the comment time |
+| 5 | A viewer comments "nibo" while a second viewer comments at the same moment on the last item. One gets it, and the other is told "Waitlisted" | First come first served by comment time. The same item is never sold twice |
+| 6 | Each buyer gets a private message with the item, live price, total and Confirm, Edit and Cancel buttons, and a 30-minute hold | F16 private reply, within the platform's rules (F31) |
+| 7 | One buyer does not answer, and the hold runs out. The next person on the waitlist gets the offer | The reminder at 15 minutes was already sent. The stock moves to the waitlist |
+| 8 | After the live, the owner receives a summary: 42 claims, 31 confirmed, 6 expired, 5 waitlisted, and 38,400 taka | F15 summary. Orders are in the Orders sheet with the "Live Session" tag |
+| 9 | The owner presses one button to book couriers for all 31 confirmed orders | F14 bulk booking |
+
+---
+
+## Scenario 14: After the Parcel Arrives
+
+**Situation:** Rafiq's Black Polo was delivered yesterday. He agreed to messages when he ordered.
+
+| Step | What happens | Behind the scenes |
+|---|---|---|
+| 1 | The courier marks the parcel Delivered | F14 updates the status. This starts the after-sales steps (F47) |
+| 2 | A day later Rafiq receives: "Assalamu Alaikum Rafiq Vaiya! Did you receive your Black Polo? Is everything fine?" with two buttons | The Policy Engine checks the channel's rules and Rafiq's consent on this channel before sending (F31) |
+| 3 | He taps All good, and then rates it 5 | Saved. The rating goes to the Ratings tab and the dashboard |
+| 4 | He allows the shop to share his review on the Page | Permission is saved with the review. The owner approves it before it is used |
+| 5 | He gets a personal referral code for a friend | The order engine checks and applies the code, within the owner's limits |
+| 6 | A different customer, Shirin, taps "There is a problem" on her check-in | A Hot Board case is created (F45). A human takes over, and no more after-sales messages go to Shirin |
+| 7 | A month later Rafiq gets a reorder reminder for his face cream | It is sent only once for this cycle |
+| 8 | The dashboard shows an average rating of 4.6, one problem found early, and two reorders from reminders | F26 |
 
 ---
 

@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # 11. Adapter Profile Specification
 

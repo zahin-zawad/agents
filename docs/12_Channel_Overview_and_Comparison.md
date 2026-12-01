@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # 12. Channel Overview and Comparison
 
@@ -29,6 +29,8 @@ This document compares the five channels side by side. All five use the **same U
 | Private reply from a comment | Yes, one message, within 7 days | Yes, one message, within 7 days | Not applicable | Public reply with an invitation to message | Public reply with an invitation to message |
 | Full order process (F10 to F15) | Yes | Yes | Yes | Yes, text only | Lead capture and quotes (see document 17) |
 | Human handoff | Yes | Yes | Yes | Yes | Yes |
+| Live video sales (F46) | Yes, Facebook Live | Yes, private replies only while the live is on | Not applicable | Not applicable | Not applicable |
+| After-sales messages (F47) | Within the window or allowed routes | Within the window | Within the window, or approved templates | Where the platform allows | Not available |
 | Win-back, restock and reminders | Within the 24-hour window and allowed routes | Within the 24-hour window | Within the window, or with approved templates | Where the platform allows | Not available |
 
 ## 12.3 Reply Rules and Costs

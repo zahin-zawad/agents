@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # 15. Channel Profile: WhatsApp
 
@@ -75,6 +75,7 @@
 
 - **Call confirmation (F13):** the number is known, so the agent asks the customer to confirm that the call may be made to this number.
 - **Notification channel:** the owner can choose WhatsApp templates for order and tracking updates even to customers who first ordered on another channel, **only** if the customer gave consent on WhatsApp (F33).
+- **After-sales (F47):** delivery check-ins and reorder reminders outside the 24-hour window use approved templates, in the category Meta's current rules require, and only with the customer's opt-in.
 
 ## 15.7 Risks
 

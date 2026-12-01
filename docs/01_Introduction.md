@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # 1. Introduction
 
@@ -13,6 +13,8 @@ Many small businesses in Bangladesh sell through social media, mainly Facebook P
 - Customers who leave because of a high price or delivery charge are never followed up.
 - Owners have no clear data about what customers ask, what sells, and why sales are lost.
 - Messages arrive on many platforms, so owners must check several inboxes and often miss customers.
+- Sellers who sell during live videos must read hundreds of comments by hand, so orders are missed or the same item is sold twice.
+- After delivery, customers are rarely followed up, so reviews, repeat orders and early problems are missed.
 
 ## 1.2 Proposed Solution
 
@@ -25,6 +27,8 @@ An AI-powered sales and order assistant that works on Facebook, Instagram, Whats
 | Handles the whole order | Takes the order, calculates the delivery charge, handles payment, confirms by phone call, books the courier and notifies the owner |
 | Brings customers back | Replies to comments and moves them to Messenger, follows up on abandoned orders and restocks, and alerts customers when a price offer or free delivery removes the reason they left |
 | Stays safe | Hands the chat to a human when things go wrong, and logs everything |
+| Sells during live videos | Turns live-video comments such as "M 2 pcs" into reserved orders in real time, first come first served, and moves each buyer to a private chat to complete the order |
+| Keeps customers after delivery | Checks that the parcel arrived, asks for a rating and honest review, reminds customers to reorder, and offers referral rewards |
 | Lets customers finish | Waits a few seconds when a customer writes in several short messages, then sends one reply to everything |
 | Notices angry customers | Measures how upset a customer is (conversation temperature), and lists hot conversations on the dashboard for the owner or a manager to handle |
 | Gives visibility | Shows the owner analytics and tracks response time, AI cost per conversation and failure rate |

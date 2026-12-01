@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # 2. System Overview
 
@@ -23,7 +23,8 @@
 ## 2.3 Architecture
 
 ```
-Customers on:  Facebook · Instagram · WhatsApp · X · LinkedIn · any new platform
+Customers on:  Facebook · Instagram · WhatsApp · X · LinkedIn
+               and any new platform
                (messages, comments, voice, images, documents)
                               ↓
               Platform webhooks (HTTPS)
@@ -107,6 +108,8 @@ A message uses at most **two Gemini calls**. Everything between them is normal c
 | Channel profiles | Configuration files | One per platform. Hold the login method, verification, event mapping, send requests, capabilities, rules, limits, costs and setup steps (F43) |
 | Message batcher | Python and Redis | Collects the messages a customer sends in a row, waits until the customer is quiet, and passes them on together (F44) |
 | Temperature monitor | Python | Scores how upset a customer is, and feeds the Hot Board in the dashboard (F45) |
+| Live sale engine | Python | Reads live-video comments, reserves stock first come first served, and starts private order chats (F46) |
+| After-sales scheduler | Python background workers | Sends delivery check-ins, rating requests, reorder reminders and referral offers within each channel's rules (F47) |
 | Queue and cache | Redis | Hold events, duplicate keys, short-term session data |
 | Agent worker | Python | Understand, decide, reply (the pipeline above) |
 | Order engine | Python | Controlled order steps, stock reservation, totals |

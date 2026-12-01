@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # 8. Features: Owner Dashboard and Analytics
 
@@ -30,6 +30,8 @@ These features let the owner control the system and see its results.
 | Rules and limits | Maximum discount, call rule, order approval mode, high-value order limit |
 | Message waiting time | Fast, Normal, Patient or Off, a maximum wait, and overrides for each channel (F44) |
 | Conversation temperature | Which levels trigger a handoff and alerts, who is alerted, response-time targets, and the backup contact (F45) |
+| Live sessions | Create a live session with its products, live prices, stock for the live, hold time, limits per customer, and public reply rules (F46) |
+| After-sales | Timing of the check-in and review request, reorder days for each product, referral and loyalty rewards, and message limits (F47) |
 | Notifications | Telegram or email, and which events to receive |
 | Staff and managers | Add or remove staff and managers, and give them roles |
 
@@ -38,6 +40,7 @@ These features let the owner control the system and see its results.
 - Approve or cancel orders, and verify payments.
 - Open any conversation and see the handoff queue.
 - Update stock, which also triggers restock alerts (F20).
+- Run a live sale from the Live Control screen (F46).
 
 **Rules:** Every change to prices, offers and rules is recorded in the audit log (F24).
 
@@ -65,6 +68,9 @@ These features let the owner control the system and see its results.
 | Time to first human response | For hot conversations, compared with the target |
 | Cooling and resolution | How many hot conversations were calmed, refunded, exchanged or lost |
 | Message batching | Average messages per batch, waiting time added, and AI calls and cost saved |
+| Live sales | For each live sale: claims, confirmed orders, expired holds, waitlist, sales value and sales by minute (F46) |
+| Customer satisfaction | Ratings by product, courier and area, and the delivery confirmation rate (F47) |
+| Repeat and referral | Reorders from reminders, referral sign-ups and the repeat purchase rate (F47) |
 | Call confirmations | Confirmed, cancelled, no answer |
 | Order outcomes | Delivered, returned, cancelled |
 

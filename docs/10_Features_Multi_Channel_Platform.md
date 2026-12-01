@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # 10. Features: Multi-Channel Platform
 
@@ -105,6 +105,7 @@ Supported channels: **Facebook, Instagram, WhatsApp, X and LinkedIn.** Each chan
 
 **Rules**
 - The engine decides. If it says Block, nothing can override it, not the AI and not a background job.
+- Proactive messages such as follow-ups, win-back alerts and after-sales messages (F47) are sent only if the channel allows it and the customer agreed on that channel.
 - Platform rules change, so each channel's rules are reviewed before launch and regularly after that.
 
 **Example:** A win-back alert (F18) for an Instagram customer whose window closed 3 days ago. The engine sees the window is closed, no allowed route exists on Instagram for promotional content, and returns **Block**. The owner sees "Not sent: outside Instagram's reply window".

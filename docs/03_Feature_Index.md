@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # 3. Feature Index
 
@@ -59,6 +59,8 @@ This is the complete list of features. Each feature has an ID (F01, F02 and so o
 | F43 | Adapter Profile Library and Test Kit | Multi-Channel | 1 and 5 | [11](11_Adapter_Profile_Specification.md) |
 | F44 | Message Batching (waiting for the customer to finish) | Conversation | 1 and 2 | [04](04_Features_Conversation_and_Understanding.md) |
 | F45 | Conversation Temperature and the Hot Board | Safety | 2 and 3 | [07](07_Features_Safety_Handoff_and_Reliability.md) |
+| F46 | Live Sale Mode | Sales and Engagement | 4 and 5 | [06](06_Features_Sales_Intelligence_and_Engagement.md) |
+| F47 | After-Sales Engagement | Sales and Engagement | 4 and 5 | [06](06_Features_Sales_Intelligence_and_Engagement.md) |
 
 **Note:** Some basics are built early so the system works end to end. For example, prices and stock come only from the database from Phase 1, and Phase 1 supports Cash on Delivery only. Later phases add the full versions. The core is built independent of any channel from Phase 1, with Facebook as the first channel. Instagram, WhatsApp, X and LinkedIn are added in Phase 5 as channel profiles for the same adapter, and features F01 to F29 work on every channel through the Universal Social Adapter (F30). Each channel is described in documents 12 to 17, and the adapter and its profiles in document 11. The Google integration is described in documents 18 and 19.
 

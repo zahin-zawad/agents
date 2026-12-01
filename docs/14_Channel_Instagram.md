@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # 14. Channel Profile: Instagram
 
@@ -26,6 +26,7 @@
 | Voice messages | Yes | Handled as in F05 |
 | Comments on posts and reels | Yes | The agent reads and replies to comments |
 | Private reply from a comment | Yes | Only one message per comment, within 7 days |
+| Instagram Live comments (F46) | Yes | Private replies to live comments work only while the live broadcast is on |
 | Story replies and mentions | Yes | Treated as a message that opens the window |
 | Human handoff | Yes | Dashboard inbox. The Human Agent tag allows human replies for up to 7 days |
 | Full order process | Yes | F10 to F15 |

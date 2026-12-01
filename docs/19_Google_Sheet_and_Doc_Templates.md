@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # 19. Google Sheet and Doc Templates
 
@@ -57,6 +57,17 @@ This document shows how the owner's Google files should look. It gives owners a 
 | Charge | 80 | Required |
 | Free Delivery Above | 2000 | Optional |
 
+### Coupons tab
+
+| Column | Example | Notes |
+|---|---|---|
+| Code | RAFIQ10 | Required. Referral codes can also be made by the system (F47) |
+| Type | Referral, Thank-you or Loyalty | Required |
+| Discount | 10 percent | Required |
+| Valid Until | 2026-12-31 | Required |
+| Maximum Uses | 1 | Per customer or in total |
+| Used | 0 | **Written by the assistant** |
+
 ---
 
 ## 19.2 Sheets the Assistant Writes (F38)
@@ -80,6 +91,7 @@ This document shows how the owner's Google files should look. It gives owners a 
 | Order Status | Confirmed |
 | Call Result | Confirmed |
 | Courier and Tracking ID | Steadfast, TRK12345 |
+| Live Session | Friday Live, 5 Dec (empty for normal orders) |
 
 ### Leads tab
 
@@ -130,6 +142,30 @@ This document shows how the owner's Google files should look. It gives owners a 
 | Handoffs | 3 |
 | AI Cost | 0.42 |
 | Platform Cost | 0.80 |
+
+### Live Sales tab
+
+| Column | Example |
+|---|---|
+| Live Session | Friday Live, 5 Dec |
+| Comment Time | 2026-12-05 21:14:08 |
+| Customer | Rafiq A. |
+| Product, Size, Quantity | Black Polo, M, 2 |
+| Result | Reserved, Waitlisted or Not allowed |
+| Order Status | Confirmed, Expired or Cancelled |
+
+### Ratings and Testimonials tab
+
+| Column | Example |
+|---|---|
+| Date | 2026-12-08 |
+| Order ID | ORD-1042 |
+| Channel | Facebook |
+| Product | Black Polo |
+| Rating | 5 |
+| Comment | "Good quality, fast delivery" |
+| Permission to Share | Yes, on the Page |
+| Approved by Owner | Yes |
 
 ---
 

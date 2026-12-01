@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # 5. Features: Orders and Fulfilment
 
@@ -47,6 +47,7 @@ Address: House 12, Road 5, Mirpur, Dhaka
 - **Duplicate order check:** if the same customer orders the same product within 10 minutes, the agent asks: "Is this a new order or the same one?"
 - **Returning customers:** saved details are offered for reuse (F04).
 - **Channel differences:** buttons (Confirm / Edit / Cancel) are shown where the channel supports them. Where it does not, the customer types "Confirm", "Edit" or "Cancel" and the agent explains this. On WhatsApp the customer's phone number is already known and is only confirmed.
+- Orders created in a live sale (F46) start as draft orders with reserved stock. The same order steps complete them.
 - Orders can only be confirmed through the Confirm button or a clear "yes". Never through a free-text guess.
 - **Details in pieces:** customers often send name, phone and address in separate short messages. The batcher groups them (F44), the order engine reads all the details in the batch, and the agent asks only for what is still missing.
 
@@ -159,7 +160,9 @@ Address: House 12, Road 5, Mirpur, Dhaka
 **Rules**
 - The first version supports **one courier** chosen with the pilot shop. Others are added later.
 - The owner can choose automatic booking, or booking only after the owner approves each order.
+- After a live sale, the owner can book couriers for all confirmed live orders in one action (F46).
 - If a parcel is returned, the owner is alerted and the customer's profile is marked for future risk checks.
+- A **delivered** status starts the after-sales steps (F47). A **returned** status stops them.
 
 **If something goes wrong:** If booking fails, it is retried 3 times. After that the owner is alerted with the reason and can book manually.
 
@@ -179,6 +182,8 @@ Address: House 12, Road 5, Mirpur, Dhaka
 | System failure | What failed and which customer was affected | 1 |
 | Handoff request | Customer, reason, last messages, suggested reply | 3 |
 | Hot conversation | Customer, channel, temperature level, reasons, summary and a link to the Hot Board | 3 |
+| Live sale summary | Orders reserved, confirmed, expired and waitlisted, and the total value, sent when the live sale ends | 4 |
+| Low rating or problem report | Customer, order, rating or problem, and a link to the Hot Board case | 4 |
 | Payment claimed | Order ID, amount, TrxID, Verify / Reject buttons | 4 |
 | Call result | Confirmed, cancelled, changed or no answer | 4 |
 | Courier problem | Booking failed or parcel returned | 4 |

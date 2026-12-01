@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # 18. Features: Google Integration
 
@@ -97,6 +97,7 @@ Seven features (F36 to F42) cover this. The exact sheet and document layouts are
 | Variants and Stock | Size, color and stock for each product | F09, F10 |
 | Offers | Discounts and free-delivery campaigns with dates | F09, F18 |
 | Delivery Rules | Zones, charges and free-delivery conditions | F11 |
+| Coupons | Referral and thank-you codes with limits and expiry dates | F47 |
 
 **How it works**
 1. **Use your own sheet or the template.** Owners can use the template (document 19) or their existing sheet.
@@ -151,6 +152,8 @@ In both modes, the owner is advised to update the Stock number after packing all
 | Lost Sales | Product, reason, channel and whether the customer agreed to alerts | 4 |
 | Unanswered Questions | Questions the agent could not answer | 4 |
 | Daily Summary | Conversations, orders, response time, handoffs and cost for each channel and day | 4 |
+| Live Sales | One row for every live-sale claim and its status (F46) | 4 |
+| Ratings and Testimonials | Ratings, comments and sharing permissions from after-sales requests (F47) | 4 |
 
 **How it works**
 1. When an event happens, a row is placed in a queue.

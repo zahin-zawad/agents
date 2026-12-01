@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # Phase 4: Sales Intelligence, Automation and Scale
 
@@ -22,6 +22,8 @@
 | F38 | Google Sheets Write-Back | Extended: Lost Sales, Unanswered Questions and Daily Summary tabs |
 | F41 | Document Generation | Invoices and order slips from Google Docs templates |
 | F42 | Google Notifications and Reporting | Gmail and Google Chat notifications, and Looker Studio reports |
+| F46 | Live Sale Mode | Facebook Live: comments to reserved orders, waitlist, Live Control screen and summary |
+| F47 | After-Sales Engagement | Delivery check-in, ratings, testimonials, reorder reminders and referral codes, within the channel's rules |
 
 In this phase, all features run on Facebook. [Phase 5](25_Phase_5_Multi_Channel_Platform.md) extends them to the other channels.
 
@@ -37,7 +39,9 @@ Run the system with one or two real small sellers for about two weeks, then meas
 | Orders confirmed by calling agent | [measure] | [measure] |
 | Failed deliveries or returns | [measure] | [measure] |
 | Questions needing a human | [measure] | [measure] |
-| Customer satisfaction | [measure] | [measure] |
+| Customer satisfaction (average rating from F47) | [measure] | [measure] |
+| Live sale: orders per live, and overselling cases (target: zero) | [measure] | [measure] |
+| Repeat orders from reminders and referrals | [measure] | [measure] |
 
 For the first pilot days, the agent can run in **approval mode**, where the owner approves each reply before it is sent. After accuracy is proven, it switches to automatic replies.
 
@@ -61,6 +65,9 @@ For the first pilot days, the agent can run in **approval mode**, where the owne
 - The owner receives notifications by Gmail or Google Chat, and a Looker Studio report shows orders and daily results from the sheets.
 - An angry customer on a confirmation call is not pushed. The call ends politely, the temperature is raised, and the conversation appears on the Hot Board.
 - No follow-up or win-back message is sent to a customer who had a hot conversation in the last 7 days.
+- In a test live sale, replayed from a recorded comment stream, claims are reserved first come first served, the same item is never sold twice, the waitlist moves up when a hold expires, buyers receive private order chats, and the host sees the live feed and stock left. The final summary matches the orders.
+- After a delivered order, the customer gets a check-in and rating request within the channel's rules. A low rating or a problem report creates a Hot Board case. A testimonial is used only after the customer allowed it and the owner approved it.
+- A reorder reminder and a referral code each work end to end, and are stopped after "stop", a return or a hot conversation.
 - Pilot results are collected and compared with the "before" values.
 
 ## Evidence to Collect

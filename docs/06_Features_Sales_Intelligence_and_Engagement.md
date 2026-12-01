@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # 6. Features: Sales Intelligence and Engagement
 
@@ -25,6 +25,7 @@ These features bring in new customers and recover customers who would otherwise 
 - The system ignores the Page's own comments, spam and abusive comments, and comments from people already in an active chat (it continues the chat instead).
 - The private reply must be sent within the time window allowed by Meta.
 - Price can be shown publicly only if the owner turns this on. The default is to share price in the inbox.
+- Comments written during a live video are handled by Live Sale Mode (F46) instead, which also reserves stock.
 
 **How comment-to-inbox works on each channel**
 
@@ -118,6 +119,7 @@ These features bring in new customers and recover customers who would otherwise 
 - No reminders at night (default quiet hours: 10:00 PM to 8:00 AM). They are sent after quiet hours end, if still inside the window.
 - Reminders stop immediately if the customer says stop or cancels.
 - No reminder is sent while the customer's conversation is hot (temperature Level 3 or higher, F45).
+- Orders reserved during a live sale use the live hold time and reminder rules (F46), not these.
 
 ---
 
@@ -138,6 +140,112 @@ These features bring in new customers and recover customers who would otherwise 
 - Only customers who agreed are notified, once per restock.
 - Stock is not held for waiting customers. It is first come, first served.
 - Delivery of the alert follows the same channel rules as F18 (F31).
+
+---
+
+## F46 Live Sale Mode (Phase 4 on Facebook Live, Phase 5 on Instagram Live)
+
+**Purpose:** Many sellers sell during live videos. Viewers comment "M 2 pcs", "nibo", or "booked", and the seller reads hundreds of comments by hand. Orders are missed, mistakes happen, and the same item can be sold twice. Live Sale Mode turns live comments into **reserved orders in real time**, first come first served, and moves each buyer to a private chat to complete the order.
+
+**Trigger:** The owner starts a **live session** in the dashboard, and customers comment on the live video.
+
+**How it works**
+1. **Before the live:** the owner creates a **live session** in the dashboard (F25) with:
+   - the Page's live video (picked or detected automatically),
+   - the **products for the session**, each with its **live price** and **live stock** (the quantity set aside for the live),
+   - the rules: the maximum quantity for each customer (default: 3), the **hold time** to confirm an order (default: 30 minutes), whether advance payment is needed for first-time buyers, and whether public replies are on.
+2. **During the live:** the host uses the **Live Control** screen, on a phone or laptop:
+   - **Now showing:** one tap sets the current product. A product code shown on screen (for example "P12") can also be used.
+   - A **live feed** of claims: customer name, product, size, quantity and status.
+   - **Stock left** for each product, in large numbers.
+   - Buttons: Mark sold out, Close claims, Pause the assistant, Edit the live price.
+3. **Reading comments.** Every comment arrives through the adapter (F30). A fast code parser reads the usual forms: buying words ("nibo", "booked", "mine", "+1", "done"), a product code or name, size and color, and quantity ("2 pcs", "duita"), including Bangla digits and Banglish. Gemini helps only with unclear comments, and its answer is checked against the session's product list.
+4. **Which product?** If a comment names no product, it is linked to the product that was "now showing" at the **time of the comment**, with a few seconds of tolerance, because viewers comment a little late.
+5. **Questions** such as "dam koto?" or "size ki ache?" are answered from the session data with a short public reply (if allowed), or shown to the host. They are not counted as orders.
+6. **Reserving stock.** A valid claim creates a **draft order** and reserves stock at once. The reservation uses a **lock in the database**, in the order of the comment time, so two buyers can never get the last item. The result of each claim is one of:
+
+| Result | Meaning |
+|---|---|
+| Reserved | The item is held for the buyer |
+| Needs details | The size, color or quantity is missing. The private chat asks for it |
+| Waitlisted | The live stock is finished. The buyer joins the waitlist |
+| Not allowed | Over the limit for each customer, or a blocked customer |
+
+7. **Private chat.** The buyer gets one private reply (F16) with the product, size, quantity, live price, delivery charge, total, and **Confirm / Edit / Cancel** buttons, and the hold time: "We are holding it for you for 30 minutes." Once the buyer replies, the normal order steps take over (F10), which collect the address and payment.
+8. **Public reply (optional).** A short reply such as "Booked, Rafiq Vaiya! Please check your inbox." The number of public replies per minute is limited (default: 10), and the wording varies, so the Page does not look like spam. When the limit is reached, only the private reply is sent.
+9. **Waitlist and hold expiry.** If a hold runs out, or a buyer cancels, the stock goes to the next buyer on the waitlist, who receives the offer privately. A reminder goes to the buyer halfway through the hold time.
+10. **After the live:** the owner gets a **summary** (F15): claims, confirmed orders, expired holds, waitlist, sales by product, sales by minute, and unanswered questions. Confirmed orders are written to the Orders sheet with a "Live Session" tag (F38). Confirmation calls (F13) follow the owner's call rule. The owner can **book couriers for all confirmed live orders in one action** (F14).
+
+**Rules**
+- **Stock is locked by code.** The AI never decides stock, prices or reservations. Only the live session's products, prices and limits are used.
+- Only comments written **during the live session** (plus a short grace period) count.
+- A buyer who comments twice on the same product within 20 seconds ("M" and then "2 pcs") has the two comments merged into one claim. Repeating "nibo" does not double the quantity.
+- **Protection against trolls and fake orders:** customers with a history of fake orders or on the owner's block list cannot claim. The owner can also require advance payment from first-time buyers, and set a limit for claims per customer for each live.
+- Private replies must follow the platform's rules. For Facebook, the rules for private replies to live comments are checked before launch. For Instagram, private replies to live comments work only while the live broadcast is on. Every message passes the Policy Engine (F31).
+- Phone numbers and addresses are collected only in the private chat, never in public comments.
+- Style, greeting and respectful wording (F29) apply to live replies.
+- Target: each comment is processed within 3 seconds.
+
+**If something goes wrong**
+- **Comments stop arriving:** the Live Control screen shows a warning. The system reads the live video's comments directly to catch up, in order, and the claims are processed in comment-time order.
+- **A private reply cannot be sent** (for example, the buyer blocked the Page): the claim stays pending, the host sees "message failed", and a short public reply asks the buyer to message the Page.
+- **The database or timer service is down:** claims are paused and the host sees a clear warning, so the host can sell manually. The comment list can be exported afterwards.
+
+**Example**
+
+> **Host:** shows the Black Polo and taps "Now showing: Black Polo (850 taka, 20 in stock for the live)".
+> **Rafiq (comment):** "M 2 pcs"
+> **Tania (comment):** "nibo L"
+> **System:** Both claims are reserved in comment-time order. Stock left: 17.
+> **Public reply:** "Booked, Rafiq Vaiya! Please check your inbox."
+> **Rafiq (private chat):** receives "Black Polo, size M, 2 pieces, 1,700 taka, delivery 80 taka, total 1,780 taka. We are holding it for 30 minutes. [Confirm] [Edit] [Cancel]". He taps Confirm and gives his address, and the order is saved.
+> **After the live:** "42 claims, 31 confirmed, 6 expired, 5 waitlisted. Total 38,400 taka."
+
+---
+
+## F47 After-Sales Engagement (Phase 4, Phase 5 for more channels)
+
+**Purpose:** Keep the customer after the parcel arrives: confirm delivery, find problems early, collect ratings and honest reviews, bring customers back to reorder, and grow through referrals.
+
+**Trigger:** An order's status becomes **Delivered** (from the courier tracking, F14, or marked by the owner).
+
+**How it works**
+1. **Consent first.** At order time the agent asks once: "May we message you about your delivery and offers?" The answer is saved **for that channel** (F33).
+2. **Delivery check-in** (default: 1 day after delivery): "Did you receive your Black Polo? Is everything fine?" with buttons **All good** and **There is a problem**.
+3. **Problem path.** If the customer presses "There is a problem", the agent asks what is wrong (damaged, wrong item, late, other) and for a photo. It creates a **Hot Board** case (F45) at Level 3 or higher, and a human takes over (F22). No more after-sales messages are sent to this customer.
+4. **Rating.** If all is good, the agent asks for a rating from 1 to 5. A rating of 3 or below is treated like a problem: the agent says sorry, asks what went wrong, and creates a Hot Board case.
+5. **Review and testimonial.** For a rating of 4 or 5, the agent asks for a short honest review, and for **permission** to share it (and an optional photo) on the Page or website. Permission is saved with the review. Only a review that the customer **allowed** and the **owner approved** can be used in public, or in a reply to another customer who is hesitating. The agent never writes or changes a review.
+6. **Reorder reminders.** For products that run out, the owner sets "reorder after N days" (for example, 30 days for face cream). At that time the customer gets a reminder with a one-tap reorder: "Same address as last time?" (F04). A customer gets at most one reminder for each product in each cycle, and no more after two ignored reminders.
+7. **Referral codes and loyalty rewards.** A happy customer receives a personal **referral code**. The friend gets a discount, and the referrer gets a reward after the friend's first **delivered** order. The owner can also set simple loyalty rules, such as "every 5th order gets free delivery". Codes are created and checked by code (the order engine applies them), within the owner's limits (F10).
+8. **Reports.** The dashboard shows ratings by product, courier and area, the delivery confirmation rate, testimonials collected, reorders from reminders, and referral results (F26). Ratings give the pilot a real **customer satisfaction** measure.
+
+**Default timing** (the owner can change it)
+
+| When | What |
+|---|---|
+| 1 day after delivery | Delivery check-in and rating request |
+| 3 days after delivery | Review and testimonial request, only after a good rating |
+| After a good rating | Referral code |
+| Reorder day for the product | Reorder reminder |
+
+**Rules**
+- **Platform rules and consent.** These messages are proactive, so they pass the Policy Engine (F31). They are sent only if the channel allows it (the reply window, an approved template or another allowed route) and the customer agreed on that channel. If no route is allowed, the message is not sent and is not moved to another channel without consent there.
+- **At most one after-sales message every 7 days** for each customer (default), no messages in quiet hours, and none after the customer says "stop".
+- **Nothing is sent** if the order was cancelled or returned, if the customer had a hot conversation in the last 7 days (F45), or if a case is still open.
+- **Honest feedback.** The agent asks for honest feedback. It never rewards only good ratings, and never asks the customer to change a rating.
+- **Referral abuse protection:** one use for each customer, no self-referral (matching phone or address), the reward only after a delivered order that was not returned, an expiry date, and a total budget set by the owner.
+- Style, greeting and respectful wording (F29) apply to every message.
+
+**If something goes wrong:** If a message cannot be sent, it is logged and not retried outside the rules. If a rating or review cannot be saved, the customer is thanked and the owner is alerted.
+
+**Example**
+
+> **Day 1, agent:** "Assalamu Alaikum Rafiq Vaiya! Did you receive your Black Polo? Is everything fine? [All good] [There is a problem]"
+> **Rafiq:** taps All good.
+> **Agent:** "Great! How would you rate it, from 1 to 5?" **Rafiq:** "5".
+> **Agent:** "Thank you! May we share a short review from you on our Page? [Yes] [No]"
+> **Later:** "Your Face Cream may be running out. Would you like to reorder it? Same address as last time?"
+> **Dashboard:** the average rating of the Black Polo is 4.6, and 2 reorders came from reminders this week.
 
 ---
 

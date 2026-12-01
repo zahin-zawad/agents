@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # 9. Features: Personalization
 
@@ -70,7 +70,7 @@ Both replies contain the same facts. Only the wording changes.
 **Rules**
 - Style changes **wording only**. It can never change a price, policy, discount limit or any other fact or rule.
 - Structured messages, such as the order summary with prices, keep their layout. Style affects the opening and closing lines.
-- Automatic messages (follow-ups, alerts, handoff and fallback messages) and the call script also follow the Style Profile.
+- Automatic messages (follow-ups, alerts, live sale replies, after-sales messages, handoff and fallback messages) and the call script also follow the Style Profile.
 - Messages to the owner (F15) use a fixed plain style and are not affected.
 - In Bangla the agent always uses the respectful "আপনি", never "তুমি" or "তুই", in every style.
 - A customer can ask for a different length, for example "short e bolen" or "details e bolen". The agent adapts for that chat within the owner's limits.

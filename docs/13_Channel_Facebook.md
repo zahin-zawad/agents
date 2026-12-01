@@ -1,4 +1,4 @@
-*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v7*
+*AI Sales and Order Assistant for Social Media Businesses · Project Documentation v8*
 
 # 13. Channel Profile: Facebook (Messenger and Page Comments)
 
@@ -23,6 +23,7 @@
 | Buttons and quick replies | Yes | Confirm / Edit / Cancel and product choices |
 | Comments on Page posts | Yes | The agent reads and replies to comments |
 | Private reply from a comment | Yes | One message per comment, within the time allowed by Meta (currently 7 days) |
+| Live video comments (F46) | Yes | The system reads comments during a Facebook Live, reserves stock and starts private order chats. Meta's current rules for private replies to live comments are confirmed before launch |
 | Human handoff | Yes | Dashboard inbox and Messenger's handover feature (thread control) |
 | Full order process | Yes | F10 to F15 |
 | Follow-ups and alerts | Yes | Within the 24-hour window or allowed routes (F31) |
