@@ -1,0 +1,198 @@
+# Facebook Messenger + Page comments (doc 13).
+# Phase 1 channel. No platform-specific code lives in the adapter; this file
+# describes everything that is different about Facebook.
+id: facebook
+name: Facebook Messenger
+version: 1
+roles: [chat, comments]
+
+login:
+  type: oauth2_page_token
+  token_ref: "secret://shop/facebook_page_token"
+  expiry_check: daily
+
+inbound:
+  verify:
+    method: hmac_sha256
+    header: X-Hub-Signature-256
+    secret_ref: "secret://app/meta_app_secret"
+    algorithm: sha256
+  handshake: challenge_echo
+  events:
+    # Button taps arrive as messages carrying quick_reply payload.
+    - match: "entry[].messaging[]"
+      type: button_click
+      when: { "message.quick_reply.payload": "*" }
+      map:
+        customer_channel_id: "sender.id"
+        message_id: "message.mid"
+        message_type: "literal:button_click"
+        payload: "message.quick_reply.payload"
+        title: "message.quick_reply.text"
+        received_at: "timestamp"
+        shop_id_from: "recipient.id"
+    # Normal messages: text, voice, image and documents.
+    - match: "entry[].messaging[]"
+      type: message
+      when: { "message.is_echo": null }
+      map:
+        customer_channel_id: "sender.id"
+        message_id: "message.mid"
+        message_type: "auto"
+        text: "message.text"
+        media_ref: "message.attachments[0].payload.url"
+        media_type: "message.attachments[0].type"
+        received_at: "timestamp"
+        shop_id_from: "recipient.id"
+    # Page post comments. Cheap keyword/gemini check happens in the agent.
+    - match: "entry[].changes[]"
+      type: comment
+      when: { "value.item": "comment", "value.verb": "add" }
+      map:
+        customer_channel_id: "value.from.id"
+        message_id: "value.comment_id"
+        message_type: "literal:comment"
+        text: "value.message"
+        received_at: "value.created_time"
+      reply_context:
+        post_id: "value.post_id"
+        comment_id: "value.comment_id"
+        mode: "literal:public"
+  ignore: ["own_messages", "delivery", "read", "echo"]
+  dedupe_key: "message_id"
+
+outbound:
+  send_text:
+    method: POST
+    url: "{base}/{version}/{page_id}/messages"
+    headers:
+      Authorization: "Bearer {token}"
+      Content-Type: "application/json"
+      Accept: "application/json"
+    body:
+      messaging_type: "RESPONSE"
+      recipient: { id: "{customer_channel_id}" }
+      message: { text: "{text}" }
+    response_id: "message_id"
+  send_buttons:
+    method: POST
+    url: "{base}/{version}/{page_id}/messages"
+    headers:
+      Authorization: "Bearer {token}"
+      Content-Type: "application/json"
+      Accept: "application/json"
+    body:
+      messaging_type: "RESPONSE"
+      recipient: { id: "{customer_channel_id}" }
+      message:
+        text: "{text}"
+        quick_replies: "{choices}"
+    response_id: "message_id"
+    choice_template:
+      content_type: "text"
+      title: "{label}"
+      payload: "{id}"
+  send_image:
+    method: POST
+    url: "{base}/{version}/{page_id}/messages"
+    headers:
+      Authorization: "Bearer {token}"
+      Content-Type: "application/json"
+      Accept: "application/json"
+    body:
+      messaging_type: "RESPONSE"
+      recipient: { id: "{customer_channel_id}" }
+      message:
+        attachment:
+          type: "image"
+          payload: { url: "{attachment_ref}", is_reusable: false }
+    response_id: "message_id"
+  public_reply:
+    method: POST
+    url: "{base}/{version}/{comment_id}/comments"
+    headers:
+      Authorization: "Bearer {token}"
+      Content-Type: "application/json"
+    body:
+      message: "{text}"
+    response_id: "id"
+  private_reply:
+    method: POST
+    url: "{base}/{version}/{page_id}/messages"
+    headers:
+      Authorization: "Bearer {token}"
+      Content-Type: "application/json"
+    body:
+      messaging_type: "RESPONSE"
+      recipient: { comment_id: "{comment_id}" }
+      message: { text: "{text}" }
+    response_id: "message_id"
+  typing:
+    method: POST
+    url: "{base}/{version}/{page_id}/messages"
+    headers:
+      Authorization: "Bearer {token}"
+      Content-Type: "application/json"
+    body:
+      recipient: { id: "{customer_channel_id}" }
+      sender_action: "typing_on"
+    response_id: "message_id"
+
+media:
+  download:
+    method: GET
+    url: "{media_ref}"
+    headers:
+      Authorization: "Bearer {token}"
+  max_bytes: 26214400
+
+capabilities:
+  buttons: true
+  voice: true
+  images: true
+  documents: true
+  public_comments: true
+  private_reply: true
+  templates: false
+  reports_typing: false
+  typing_indicator: true
+  max_text: 2000
+
+policy:
+  reply_window: { hours: 24, resets_on: customer_message }
+  # Outside the 24h window, only these routes are legal. Phase 1 logs a block.
+  outside_window: [message_tag, human_agent, one_time_notification]
+  human_agent_hours: 168
+  opt_in_required_for_business_initiated: false
+  human_escalation_required: true
+  automation_notice: true
+  quiet_hours: { start: "22:00", end: "08:00", timezone: "Asia/Dhaka" }
+
+limits:
+  requests_per_second: 10
+  messages_per_minute_per_customer: 20
+
+costs:
+  model: per_message
+  rate_card_ref: "rates://meta/messenger"
+
+errors:
+  # Meta error codes (illustrative; confirmed before launch).
+  rate_limited: 613
+  auth_expired: 190
+  window_closed: 10
+  invalid_recipient: 100
+  content_rejected: 368
+  platform_down: 2
+  unknown: "*"
+
+health:
+  check: "GET {base}/{version}/me?fields=id,name"
+  expect: 200
+  token_expiry_field: "expires_at"
+
+wizard:
+  - "Log in with Facebook and choose the Page"
+  - "Allow messaging and comment permissions"
+  - "Subscribe the webhook to messages, button clicks and feed"
+  - "Store the Page access token (checked daily)"

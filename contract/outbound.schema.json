@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agents.local/contract/outbound.schema.json",
+  "title": "OutboundMessage",
+  "description": "A channel-neutral reply from the agent. The Universal Social Adapter (outbound half) renders it into the platform request using the channel profile.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "shop_id",
+    "channel",
+    "conversation_id",
+    "customer_channel_id",
+    "payload",
+    "idempotency_key"
+  ],
+  "properties": {
+    "shop_id": { "type": "string", "minLength": 1 },
+    "channel": { "type": "string", "minLength": 1 },
+    "conversation_id": { "type": "string", "minLength": 1 },
+    "customer_channel_id": { "type": "string", "minLength": 1 },
+    "reply_context": {
+      "type": ["object", "null"],
+      "description": "Set for comment replies; carries post/comment IDs.",
+      "additionalProperties": true
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "choices": {
+          "type": "array",
+          "description": "Confirmed/Edit/Cancel style options. Rendered as buttons where supported, numbered text otherwise.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" }
+            }
+          }
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "ref"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["image", "document"] },
+              "ref": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "idempotency_key": { "type": "string", "minLength": 1 }
+  }
+}

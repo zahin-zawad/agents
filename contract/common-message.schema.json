@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agents.local/contract/common-message.schema.json",
+  "title": "CommonMessage",
+  "description": "Channel-neutral message produced by the Universal Social Adapter (inbound half). The doc 10 shape plus message_id, which downstream services use for idempotency.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "shop_id",
+    "channel",
+    "conversation_id",
+    "customer_channel_id",
+    "message_type",
+    "content",
+    "received_at"
+  ],
+  "properties": {
+    "shop_id": { "type": "string", "minLength": 1 },
+    "channel": { "type": "string", "minLength": 1 },
+    "conversation_id": { "type": "string", "minLength": 1 },
+    "customer_channel_id": { "type": "string", "minLength": 1 },
+    "message_id": { "type": ["string", "null"] },
+    "message_type": {
+      "type": "string",
+      "enum": ["text", "voice", "image", "document", "comment", "button_click"]
+    },
+    "content": {
+      "type": "object",
+      "description": "Type-specific payload. text -> {text}; voice/image/document -> {media_ref}; comment -> {text, post_id, comment_id}; button_click -> {payload, title}.",
+      "additionalProperties": true
+    },
+    "reply_context": {
+      "type": ["object", "null"],
+      "description": "For comments: post/comment IDs needed for a public or private reply.",
+      "additionalProperties": true
+    },
+    "received_at": { "type": "string", "format": "date-time" }
+  }
+}

@@ -1,0 +1,193 @@
+name: shop-agent
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop
+      POSTGRES_DB: shop
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d shop"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  mock:
+    build:
+      context: ..
+      dockerfile: infra/docker/mock.Dockerfile
+    ports:
+      - "${MOCK_PORT:-8081}:8080"
+    restart: unless-stopped
+
+  adapter:
+    build:
+      context: ..
+      dockerfile: infra/docker/adapter.Dockerfile
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      ADAPTER_BIND: 0.0.0.0:8080
+      PROFILES_DIR: /app/profiles
+      REDIS_URL: redis://redis:6379/0
+      META_GRAPH_BASE: ${META_GRAPH_BASE:-http://mock:8080}
+      META_GRAPH_VERSION: ${META_GRAPH_VERSION:-v23.0}
+      META_PAGE_ID: ${META_PAGE_ID:-100000000000000}
+      META_PAGE_TOKEN: ${META_PAGE_TOKEN:-dev-page-token}
+      META_APP_SECRET: ${META_APP_SECRET:-dev-meta-app-secret}
+      WEBHOOK_VERIFY_TOKEN: ${WEBHOOK_VERIFY_TOKEN:-dev-verify-token}
+      DEFAULT_SHOP_ID: ${DEFAULT_SHOP_ID:-shop_01}
+      INBOX_STREAM: ${INBOX_STREAM:-inbox_stream}
+      OUTBOX_STREAM: ${OUTBOX_STREAM:-outbox_stream}
+      STREAM_GROUP: ${STREAM_GROUP:-core}
+    depends_on:
+      redis:
+        condition: service_healthy
+      mock:
+        condition: service_started
+    ports:
+      - "${ADAPTER_PORT:-8080}:8080"
+    restart: unless-stopped
+
+  agent:
+    build:
+      context: ..
+      dockerfile: infra/docker/agent.Dockerfile
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://shop:shop@postgres:5432/shop
+      REDIS_URL: redis://redis:6379/0
+      PROFILES_DIR: /srv/profiles
+      DEFAULT_SHOP_ID: ${DEFAULT_SHOP_ID:-shop_01}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "${AGENT_PORT:-8090}:8090"
+    restart: unless-stopped
+
+  dashboard-api:
+    build:
+      context: ..
+      dockerfile: infra/docker/agent.Dockerfile
+    command:
+      ["uvicorn", "dashboard.api.main:app", "--host", "0.0.0.0", "--port", "8091"]
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://shop:shop@postgres:5432/shop
+      REDIS_URL: redis://redis:6379/0
+      DASHBOARD_ORIGINS: ${DASHBOARD_ORIGINS:-http://localhost:3000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "${DASHBOARD_API_PORT:-8091}:8091"
+    restart: unless-stopped
+
+  dashboard-web:
+    build:
+      context: ..
+      dockerfile: infra/docker/web.Dockerfile
+    depends_on:
+      - dashboard-api
+    ports:
+      - "${DASHBOARD_PORT:-3000}:80"
+    restart: unless-stopped
+
+  # One-shot tools (docker compose --profile tools run --rm seed)
+  seed:
+    build:
+      context: ..
+      dockerfile: infra/docker/agent.Dockerfile
+    command: ["python", "scripts/seed.py"]
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://shop:shop@postgres:5432/shop
+      REDIS_URL: redis://redis:6379/0
+      PROFILES_DIR: /srv/profiles
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles: ["tools"]
+
+  testkit:
+    build:
+      context: ..
+      dockerfile: infra/docker/agent.Dockerfile
+    command: ["python", "scripts/adapter_test_kit.py"]
+    environment:
+      ADAPTER_BASE_URL: http://adapter:8080
+      MOCK_URL: http://mock:8080
+      REDIS_URL: redis://redis:6379/0
+      META_APP_SECRET: ${META_APP_SECRET:-dev-meta-app-secret}
+      META_PAGE_ID: ${META_PAGE_ID:-100000000000000}
+      WEBHOOK_VERIFY_TOKEN: ${WEBHOOK_VERIFY_TOKEN:-dev-verify-token}
+      INBOX_STREAM: ${INBOX_STREAM:-inbox_stream}
+      OUTBOX_STREAM: ${OUTBOX_STREAM:-outbox_stream}
+      STREAM_GROUP: ${STREAM_GROUP:-core}
+    depends_on:
+      - adapter
+      - mock
+      - redis
+    profiles: ["tools"]
+
+  prometheus:
+    image: prom/prometheus:v2.55.0
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=15d"
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafanadata:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+    ports:
+      - "${GRAFANA_PORT:-3001}:3000"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  promdata:
+  grafanadata:

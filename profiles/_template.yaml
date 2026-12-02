@@ -1,0 +1,116 @@
+# Channel profile template (F43).
+#
+# A profile is DATA, not code. It describes how one platform is reached.
+# Secrets are NEVER written here: use secret:// references only.
+# After editing, run the adapter test kit against the mock platform.
+
+id: example                 # stable id, also used as the `channel` value
+name: Example Platform
+version: 1
+
+login:
+  # One of: oauth2_page_token | bearer_token | api_key | signed_request
+  type: bearer_token
+  token_ref: "secret://shop/example_token"
+  expiry_check: daily
+
+inbound:
+  verify:
+    # One of: hmac_sha256 | shared_secret | challenge_echo | none
+    method: hmac_sha256
+    header: X-Signature
+    secret_ref: "secret://app/example_secret"
+  handshake: challenge_echo              # one-time webhook setup reply
+  # Path (relative to the webhook body) that yields the list of events.
+  events:
+    - match: "entry[].messaging[]"
+      type: message                      # common message_type for this branch
+      when: {}                           # optional path -> expected value filters
+      map:
+        customer_channel_id: "sender.id"
+        message_id: "message.mid"
+        message_type: "literal:text"
+        text: "message.text"
+        media_ref: "message.attachments[0].payload.url"
+        received_at: "timestamp"
+        shop_id_from: "recipient.id"     # optional; otherwise DEFAULT_SHOP_ID
+  ignore: ["own_messages", "delivery", "read"]
+  dedupe_key: "message_id"
+
+outbound:
+  # Each action: method, url, headers, body, response_id.
+  # {text}, {customer_channel_id}, {token}, {base}, {version}, {page_id},
+  # {comment_id} and {choices} are substituted at send time.
+  send_text:
+    method: POST
+    url: "{base}/{version}/me/messages"
+    headers:
+      Authorization: "Bearer {token}"
+    body:
+      recipient: { id: "{customer_channel_id}" }
+      message: { text: "{text}" }
+    response_id: "message_id"
+  send_buttons:
+    method: POST
+    url: "{base}/{version}/me/messages"
+    headers:
+      Authorization: "Bearer {token}"
+    body:
+      recipient: { id: "{customer_channel_id}" }
+      message:
+        text: "{text}"
+        quick_replies: "{choices}"
+    response_id: "message_id"
+
+media:
+  download:
+    method: GET
+    url: "{media_ref}"
+    headers:
+      Authorization: "Bearer {token}"
+  max_bytes: 26214400
+
+capabilities:
+  buttons: true
+  voice: false
+  images: false
+  documents: false
+  public_comments: false
+  private_reply: false
+  templates: false
+  reports_typing: false
+  typing_indicator: false
+  max_text: 2000
+
+policy:
+  reply_window: { hours: 24, resets_on: customer_message }
+  outside_window: []
+  opt_in_required_for_business_initiated: true
+  human_escalation_required: true
+  automation_notice: true
+  quiet_hours: { start: "22:00", end: "08:00", timezone: "Asia/Dhaka" }
+
+limits:
+  requests_per_second: 10
+  messages_per_minute_per_customer: 20
+
+costs:
+  model: free                          # free | per_message | per_request
+  rate_card_ref: "rates://example/default"
+
+errors:
+  rate_limited: "rate_limit_exceeded"
+  auth_expired: "invalid_token"
+  window_closed: "window_closed"
+  invalid_recipient: "invalid_recipient"
+  content_rejected: "content_rejected"
+  platform_down: "unavailable"
+  unknown: "*"
+
+health:
+  check: "GET {base}/{version}/me"
+  expect: 200
+
+wizard:
+  - "Create an API key in the developer console"
+  - "Paste the key and the webhook secret"

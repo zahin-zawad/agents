@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agents.local/contract/agent-job.schema.json",
+  "title": "AgentJob",
+  "description": "A closed message batch handed from the Python batcher to the agent worker. One job produces at most one reply and at most two Gemini calls.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "shop_id",
+    "channel",
+    "conversation_id",
+    "customer_channel_id",
+    "messages",
+    "first_at",
+    "closed_at"
+  ],
+  "properties": {
+    "shop_id": { "type": "string", "minLength": 1 },
+    "channel": { "type": "string", "minLength": 1 },
+    "conversation_id": { "type": "string", "minLength": 1 },
+    "customer_channel_id": { "type": "string", "minLength": 1 },
+    "first_at": { "type": "string", "format": "date-time" },
+    "closed_at": { "type": "string", "format": "date-time" },
+    "messages": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "common-message.schema.json" }
+    }
+  }
+}
