@@ -1,0 +1,33 @@
+# Shop setup for Phase 1 (F25).
+#
+# The owner edits this file with the implementer. Secrets do not belong here:
+# channel tokens stay behind `secret://` references in profiles/*.yaml.
+#
+# Apply it with `make seed` or by restarting the agent. The agent reads
+# SHOP_CONFIG_FILE (default /srv/shop.yaml in Docker).
+
+shop_id: shop_01
+name: Demo Shop
+
+settings:
+  currency: BDT
+  batch_mode: normal
+  cod_only: true
+  handoff_level: 4
+  reply_window_hours: 24
+  # Optional per-channel style overrides (F29). Leave empty to use the shop
+  # profile on every channel.
+  channel_styles: {}
+
+style:
+  # casual_short | friendly_balanced | professional_detailed
+  preset: friendly_balanced
+  greeting: Assalamu Alaikum
+  use_name_in_greeting: true
+  # Emoji is set by the preset. Uncomment to override: light | none | frequent
+  # emoji: light
+  # Optional, for example "Mim from Demo Shop"
+  agent_name: ""
+  closing_line: ""
+  sample_replies: []
+  words_avoid: []

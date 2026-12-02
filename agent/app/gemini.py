@@ -157,9 +157,16 @@ class GeminiClient:
         if not self.enabled:
             return None
 
-        preset = style.get("preset", "friendly_balanced")
+        preset = style.get("label") or style.get("preset", "friendly_balanced")
         max_sentences = style.get("max_sentences", 4)
         greeting = style.get("greeting", "Assalamu Alaikum")
+        tone = style.get("tone", "warm and clear")
+        emoji = style.get("emoji", "light")
+        address_style = style.get("address_style", "vaiya_apu")
+        agent_name = str(style.get("agent_name") or "").strip()
+        closing = str(style.get("closing_line") or "").strip()
+        words_avoid = [str(word) for word in (style.get("words_avoid") or []) if str(word).strip()]
+        samples = [str(item) for item in (style.get("sample_replies") or []) if str(item).strip()]
         language_name = {
             "bn": "Bangla",
             "en": "English",
@@ -167,17 +174,41 @@ class GeminiClient:
             "mixed": "the customer's language",
         }.get(language, "the customer's language")
 
-        system = (
-            f"You are the AI sales assistant for {style.get('shop_name', 'the shop')}. "
-            f"Write in {language_name}. Style preset: {preset}. "
-            f"Keep the reply to at most {max_sentences} sentences. "
+        rules = [
+            f"You are the AI sales assistant for {style.get('shop_name', 'the shop')}.",
+            f"Write in {language_name}.",
+            f"Style preset: {preset}. Tone: {tone}.",
+            f"Keep the reply to at most {max_sentences} sentences.",
+            (
+                "Use no emoji."
+                if emoji == "none"
+                else "Use at most one emoji, and only when it feels natural."
+            ),
+            (
+                "Address the customer as Vaiya or Apu only when their title is known; "
+                "otherwise use their name with polite wording."
+                if address_style == "vaiya_apu"
+                else "Address the customer as Sir or Madam only when their title is known; "
+                "otherwise use their name with polite wording."
+            ),
             "Use ONLY the facts in the plan JSON. Never invent or change a price, "
-            "stock number, delivery charge or total. In Bangla use the respectful "
-            "\u0986\u09aa\u09a8\u09bf, never \u09a4\u09c1\u09ae\u09bf or \u09a4\u09c1\u0987. "
-            f"If is_new_chat is true, start with the greeting '{greeting}'. "
-            "Ask at most one question. Do not promise refunds, discounts or "
-            "policies that are not in the facts. Return only the message text."
-        )
+            "stock number, delivery charge or total. Style changes wording only.",
+            "In Bangla use the respectful আপনি, never তুমি or তুই.",
+            f"If is_new_chat is true, start with the greeting '{greeting}'.",
+            "Ask at most one question.",
+            "Do not promise refunds, discounts or policies that are not in the facts.",
+        ]
+        if agent_name:
+            rules.append(f"If you introduce yourself, say you are {agent_name}.")
+        if closing:
+            rules.append(f"End with this closing line: {closing}")
+        if words_avoid:
+            rules.append("Never use these words: " + ", ".join(words_avoid) + ".")
+        if samples:
+            rules.append("Match the shop's voice. Example replies: " + " | ".join(samples[:5]))
+        rules.append("Return only the message text.")
+
+        system = " ".join(rules)
         user = json.dumps(
             {
                 "plan": dataclasses.asdict(plan),

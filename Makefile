@@ -1,4 +1,4 @@
-.PHONY: help up down logs seed replay testkit test-python test-web build ps clean import-catalog
+.PHONY: help up down logs seed replay testkit acceptance test-python test-web build ps clean import-catalog
 
 COMPOSE := docker compose -f infra/docker-compose.yml
 
@@ -8,6 +8,7 @@ help:
 	@echo "make import-catalog import catalog/*.csv into PostgreSQL"
 	@echo "make replay         send a demo chat through the adapter"
 	@echo "make testkit        run the adapter test kit (verification, events, sends)"
+	@echo "make acceptance     check 20 price/stock answers against the database"
 	@echo "make test           run Python unit tests in a container"
 	@echo "make logs           follow service logs"
 	@echo "make down           stop the stack (keeps data)"
@@ -36,6 +37,9 @@ replay:
 
 testkit:
 	$(COMPOSE) --profile tools run --rm testkit
+
+acceptance:
+	$(COMPOSE) --profile tools run --rm acceptance
 
 test-python:
 	docker run --rm -v "$(PWD)":/src -w /src/agent python:3.12-slim \

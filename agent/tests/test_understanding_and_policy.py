@@ -94,6 +94,40 @@ def test_phone_and_address_in_one_batch_are_both_captured():
     assert result.address == "House 12, Mirpur, Dhaka"
 
 
+def test_name_phone_and_address_in_one_batch_are_all_captured():
+    result = heuristic_understanding(
+        "M\nRahim\n01712345678, House 12, Mirpur, Dhaka", step="name"
+    )
+    assert result.name == "Rahim"
+    assert result.phone == "01712345678"
+    assert result.address == "House 12, Mirpur, Dhaka"
+
+    same_line = heuristic_understanding(
+        "Rahim, House 12, Mirpur, Dhaka, 01712345678", step="name"
+    )
+    assert same_line.name == "Rahim"
+    assert same_line.phone == "01712345678"
+    assert "House 12" in same_line.address
+
+
+def test_address_only_batch_is_not_stored_as_a_name():
+    result = heuristic_understanding(
+        "01712345678, House 12, Mirpur, Dhaka", step="name"
+    )
+    assert result.name is None
+    assert result.address == "House 12, Mirpur, Dhaka"
+
+
+def test_variant_batch_can_carry_the_name_on_a_separate_line():
+    result = heuristic_understanding("M\nRahim", step="variant")
+    assert result.variant.size == "M"
+    assert result.name == "Rahim"
+
+    # A single line stays ambiguous and is not guessed.
+    assert heuristic_understanding("M Rahim", step="variant").name is None
+    assert heuristic_understanding("black polo", step="variant").name is None
+
+
 def test_batching_waits_follow_f44():
     assert message_wait(make_message("Confirm", "button_click")) == 0.0
     assert message_wait(make_message("human please")) == 0.0

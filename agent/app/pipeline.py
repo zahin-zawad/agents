@@ -31,6 +31,7 @@ from .models import AuditLog, Conversation, Customer, Order
 from .notify import notify_owner
 from .plan import Plan
 from .schemas import AgentJob, Understanding
+from .style import resolve_style
 from .understanding import fast_heat_check
 from .validator import validate
 
@@ -170,6 +171,7 @@ async def _phrase(
         style,
         is_new_chat=is_new_chat,
         customer_name=customer.display_name,
+        customer_title=customer.title,
         gemini=gemini,
         recent=recent,
     )
@@ -184,6 +186,7 @@ async def _phrase(
         style,
         is_new_chat=is_new_chat,
         customer_name=customer.display_name,
+        customer_title=customer.title,
         gemini=gemini,
         recent=recent,
     )
@@ -192,7 +195,11 @@ async def _phrase(
         return retry, ""
 
     safe = ensure_greeting(
-        template(plan, understanding.language), style, is_new_chat, customer.display_name
+        template(plan, understanding.language),
+        style,
+        is_new_chat,
+        customer.display_name,
+        customer.title,
     )
     log.warning("reply fallback used: %s", reason)
     return safe, reason
@@ -212,7 +219,10 @@ async def process_job(
         conversation = turn.conversation
         customer = turn.customer
         shop = get_shop(session, job.shop_id)
-        style = {**default_style(shop.name), **(shop.style or {})}
+        channel_override = (shop.settings or {}).get("channel_styles", {}).get(
+            conversation.channel
+        )
+        style = resolve_style(shop.style or default_style(shop.name), shop.name, channel_override)
 
         if conversation.mode == "human":
             log.info("conversation %s in human mode; not replying", conversation.id)
@@ -368,6 +378,10 @@ async def process_job(
             )
 
         session.commit()
+        if plan.kind == "confirmed" and plan.order_id:
+            from .google_sync import schedule_order_write
+
+            schedule_order_write()
         log.info(
             "replied to %s (%s, %s) in %s",
             conversation.id,

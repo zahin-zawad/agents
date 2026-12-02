@@ -25,6 +25,7 @@ class Settings(BaseSettings):
 
     data_encryption_key: str = ""
     default_shop_id: str = "shop_01"
+    shop_config_file: str = ""
 
     telegram_bot_token: str = ""
     telegram_owner_chat_id: str = ""

@@ -23,14 +23,9 @@ def now() -> datetime:
 
 
 def default_style(shop_name: str = "our shop") -> dict:
-    return {
-        "preset": "friendly_balanced",
-        "max_sentences": 4,
-        "greeting": "Assalamu Alaikum",
-        "shop_name": shop_name,
-        "use_name_in_greeting": True,
-        "address_title": "Apni",
-    }
+    from .style import resolve_style
+
+    return resolve_style({"preset": "friendly_balanced"}, shop_name)
 
 
 def default_settings() -> dict:

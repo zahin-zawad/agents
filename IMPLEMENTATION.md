@@ -94,19 +94,20 @@ authoritative.
 | "Done When" | Evidence / implementation |
 |---|---|
 | Ask price/stock and confirm an order that is saved | `scripts/replay.py`, dashboard Orders, `orders` table |
-| 20/20 correct price and stock answers | all values read from DB in `handlers.product_plan`; no model-authored numbers |
+| 20/20 correct price and stock answers | `scripts/acceptance.py` (20 questions through the adapter, checked against PostgreSQL); all values read from DB in `handlers.product_plan` |
 | Duplicate Facebook events never duplicate orders | adapter dedupe + `messages.channel_message_id` unique + `orders.draft_key` unique |
 | Owner notification within 10 s | `notify_owner` runs before the pipeline commits; Telegram or dashboard |
 | Invalid phone/address asked again | `validate_phone`, `validate_address`, `advance_order` |
-| New chat greeting and style presets | `shop.style`, `composer.compose`, `validator` greeting rule |
+| New chat greeting and style presets | `shop.yaml`, `agent/app/style.py`, `composer.compose`, `validator` greeting/emoji rules |
+| Shop setup from a configuration file | `shop.yaml` applied by `agent/app/shop_config.py` on start and by `make seed` |
 | Facebook works only through the profile | no platform names in `adapter/src` outside generic code; `profiles/facebook.yaml` |
 | Four messages → one reply | `batcher.py`; demo replay sends four with 1 s gaps |
 | Late message joins the batch | epoch check + `batcher.requeue` |
 | Timer stopped → no message lost | ingest catches timer failure and processes inline |
 | Adapter test kit passes | `scripts/adapter_test_kit.py` against `mock_platform/` |
 | Policy blocks outside the window | `policy_engine.check_reply` + audit log |
-| Sheet price change used within 5 min | `google_sync.run_forever` (default 300 s) writes only valid rows |
-| Confirmed order appears in Sheets once | `_write_orders` + `orders.sheet_synced` |
+| Sheet price change used within 5 min | `google_sync.run_forever` (default 300 s) writes only valid rows and audits skipped rows |
+| Confirmed order appears in Sheets once | `schedule_order_write` on confirmation + `_write_orders` + `orders.sheet_synced` |
 
 ## 7. Deliberate Phase 1 gaps
 

@@ -22,6 +22,8 @@ target/
 .env
 .env.*
 !.env.example
+secrets/*
+!secrets/.gitkeep
 
 # Local data
 *.log

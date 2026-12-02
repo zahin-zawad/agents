@@ -9,6 +9,7 @@ from .plan import Plan
 from .understanding import normalize_digits
 
 NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)?")
+EMOJI_RE = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 
 
 def _numbers(text: str):
@@ -63,6 +64,13 @@ def validate(
 
     if "\u09a4\u09c1\u09ae\u09bf" in text or "\u09a4\u09c1\u0987" in text:
         return False, "disallowed pronoun"
+
+    emoji_rule = style.get("emoji", "light")
+    emoji_count = len(EMOJI_RE.findall(text))
+    if emoji_rule == "none" and emoji_count:
+        return False, "emoji not allowed"
+    if emoji_rule == "light" and emoji_count > 1:
+        return False, "too many emoji"
 
     if is_new_chat:
         from .composer import GREETING_MARKERS

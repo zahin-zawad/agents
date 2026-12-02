@@ -8,6 +8,7 @@ from typing import Any
 from .gemini import GeminiClient
 from .plan import Plan
 from .schemas import Understanding
+from .style import greeting_line, welcome_line
 
 GREETING_MARKERS = [
     "assalamu", "আসসালামু", "wa alaikum", "hello", "hi ", "hi!", "salam",
@@ -60,24 +61,37 @@ def template(plan: Plan, language: str) -> str:
 
 
 def _ensure_greeting(
-    text: str, style: dict[str, Any], is_new_chat: bool, customer_name: str | None
+    text: str,
+    style: dict[str, Any],
+    is_new_chat: bool,
+    customer_name: str | None,
+    customer_title: str | None = None,
 ) -> str:
     if not is_new_chat:
         return text
     lower = text.lower()
     if any(marker in lower for marker in GREETING_MARKERS):
         return text
-    greeting = style.get("greeting", "Assalamu Alaikum")
-    if customer_name and style.get("use_name_in_greeting", True):
-        return f"{greeting} {customer_name}! {text}"
-    return f"{greeting}! {text}"
+    greeting = greeting_line(
+        style,
+        customer_name if style.get("use_name_in_greeting", True) else None,
+        customer_title,
+    )
+    welcome = welcome_line(style)
+    if welcome:
+        return f"{greeting} {welcome} {text}"
+    return f"{greeting} {text}"
 
 
 def ensure_greeting(
-    text: str, style: dict[str, Any], is_new_chat: bool, customer_name: str | None
+    text: str,
+    style: dict[str, Any],
+    is_new_chat: bool,
+    customer_name: str | None,
+    customer_title: str | None = None,
 ) -> str:
     """Public wrapper used when a validator fallback swaps in a template."""
-    return _ensure_greeting(text, style, is_new_chat, customer_name)
+    return _ensure_greeting(text, style, is_new_chat, customer_name, customer_title)
 
 
 async def compose(
@@ -89,6 +103,7 @@ async def compose(
     customer_name: str | None,
     gemini: GeminiClient,
     recent: list[str],
+    customer_title: str | None = None,
 ) -> str:
     text: str | None = None
     if gemini.enabled:
@@ -101,4 +116,8 @@ async def compose(
         )
     if not text:
         text = template(plan, understanding.language)
-    return _ensure_greeting(text, style, is_new_chat, customer_name)
+    text = _ensure_greeting(text, style, is_new_chat, customer_name, customer_title)
+    closing = str(style.get("closing_line") or "").strip()
+    if closing and closing.lower() not in text.lower():
+        text = f"{text} {closing}"
+    return text

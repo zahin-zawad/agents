@@ -13,6 +13,7 @@ from sqlalchemy import select
 
 from app.db import SessionLocal, init_db
 from app.models import Channel, DeliveryZone, Offer, Product, Shop, Variant
+from app.shop_config import apply_from_file
 
 SHOP_ID = "shop_01"
 
@@ -61,28 +62,29 @@ def main() -> None:
     init_db()
     session = SessionLocal()
     try:
-        shop = session.get(Shop, SHOP_ID)
-        if shop is None:
-            shop = Shop(
-                id=SHOP_ID,
-                name="Demo Shop",
-                settings={
-                    "currency": "BDT",
-                    "batch_mode": "normal",
-                    "cod_only": True,
-                    "handoff_level": 4,
-                    "reply_window_hours": 24,
-                },
-                style={
-                    "preset": "friendly_balanced",
-                    "max_sentences": 4,
-                    "greeting": "Assalamu Alaikum",
-                    "shop_name": "Demo Shop",
-                    "use_name_in_greeting": True,
-                    "address_title": "Apni",
-                },
-            )
-            session.add(shop)
+        if not apply_from_file(session=session):
+            shop = session.get(Shop, SHOP_ID)
+            if shop is None:
+                shop = Shop(
+                    id=SHOP_ID,
+                    name="Demo Shop",
+                    settings={
+                        "currency": "BDT",
+                        "batch_mode": "normal",
+                        "cod_only": True,
+                        "handoff_level": 4,
+                        "reply_window_hours": 24,
+                    },
+                    style={
+                        "preset": "friendly_balanced",
+                        "max_sentences": 4,
+                        "greeting": "Assalamu Alaikum",
+                        "shop_name": "Demo Shop",
+                        "use_name_in_greeting": True,
+                        "address_style": "vaiya_apu",
+                    },
+                )
+                session.add(shop)
 
         if session.scalar(select(Channel).where(Channel.shop_id == SHOP_ID)) is None:
             session.add(

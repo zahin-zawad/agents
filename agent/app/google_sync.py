@@ -16,6 +16,7 @@ import asyncio
 import logging
 import os
 import re
+from datetime import datetime, timezone
 from typing import Any
 
 from sqlalchemy import select
@@ -72,6 +73,24 @@ def _int(value: Any, default: int = 0) -> int:
         return int(float(str(value).replace(",", "").strip()))
     except (TypeError, ValueError):
         return default
+
+
+def _date(value: Any) -> datetime | None:
+    text = str(value or "").strip()
+    if not text:
+        return None
+    for parser in (
+        datetime.fromisoformat,
+        lambda item: datetime.strptime(item, "%Y-%m-%d"),
+        lambda item: datetime.strptime(item, "%d/%m/%Y"),
+        lambda item: datetime.strptime(item, "%Y/%m/%d"),
+    ):
+        try:
+            parsed = parser(text)
+        except ValueError:
+            continue
+        return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+    return None
 
 
 def _sheet_rows(values: list[list[Any]]) -> list[dict[str, Any]]:
@@ -231,6 +250,16 @@ def _sync_offers(session: Session, shop_id: str, catalog: Sheets) -> tuple[int, 
         if not name:
             errors.append(f"Offers row {index}: missing offer name")
             continue
+        start_text = str(row.get("start_date") or "").strip()
+        end_text = str(row.get("end_date") or "").strip()
+        start = _date(start_text)
+        end = _date(end_text)
+        if start_text and start is None:
+            errors.append(f"Offers row {index}: invalid start date {start_text}")
+            continue
+        if end_text and end is None:
+            errors.append(f"Offers row {index}: invalid end date {end_text}")
+            continue
         offer = session.scalar(
             select(Offer).where(Offer.shop_id == shop_id, Offer.name == name)
         )
@@ -245,6 +274,8 @@ def _sync_offers(session: Session, shop_id: str, catalog: Sheets) -> tuple[int, 
         offer.free_delivery = _truthy(row.get("free_delivery"))
         offer.minimum_order = _int(row.get("minimum_order"), 0)
         offer.zone = str(row.get("zone") or "") or None
+        offer.start_date = start
+        offer.end_date = end
         offer.active = _truthy(row.get("active", "yes"))
         updated += 1
     return updated, errors
@@ -293,27 +324,31 @@ def _write_orders(session: Session, shop_id: str, orders_sheet: Sheets) -> int:
     values = []
     for order in rows:
         items = ", ".join(
-            f"{item.product_name} {item.size or ''} x{item.quantity}".strip()
+            f"{item.quantity} x {item.product_name}"
+            + (f" ({item.size})" if item.size else "")
             for item in order.items
+        )
+        courier = " ".join(
+            part for part in (order.courier, order.tracking_id) if part
         )
         values.append(
             [
                 order.id,
                 order.created_at.strftime("%Y-%m-%d %H:%M") if order.created_at else "",
+                (order.channel or "").capitalize(),
                 order.name or "",
                 decrypt(order.phone_enc) or "",
                 decrypt(order.address_enc) or "",
-                order.channel,
                 items,
-                sum(item.quantity for item in order.items),
                 order.subtotal,
                 order.delivery_charge,
                 order.total,
-                order.payment_method,
-                order.status,
+                "Cash on Delivery" if order.payment_method == "cod" else order.payment_method,
+                (order.payment_status or "").upper(),
+                (order.status or "").capitalize(),
                 order.call_result or "",
-                order.courier or "",
-                order.tracking_id or "",
+                courier,
+                "",
             ]
         )
 
@@ -321,6 +356,44 @@ def _write_orders(session: Session, shop_id: str, orders_sheet: Sheets) -> int:
     for order in rows:
         order.sheet_synced = True
     return len(rows)
+
+
+_tasks: set[asyncio.Task] = set()
+
+
+def write_orders_once() -> dict[str, Any]:
+    """Write confirmed, not-yet-synced orders to the Orders tab (F38)."""
+    _catalog, orders_sheet = _client()
+    if orders_sheet is None:
+        return {"status": "skipped", "reason": "orders sheet not configured"}
+
+    session = SessionLocal()
+    try:
+        shop = get_shop(session, settings.default_shop_id)
+        count = _write_orders(session, shop.id, orders_sheet)
+        session.commit()
+        if count:
+            log.info("wrote %s order(s) to the Orders sheet", count)
+        return {"status": "ok", "orders_written": count}
+    except Exception as error:  # noqa: BLE001
+        session.rollback()
+        log.exception("order write-back failed")
+        return {"status": "error", "error": str(error)[:400]}
+    finally:
+        session.close()
+
+
+def schedule_order_write() -> None:
+    """Run the write-back right after a confirmed order, without blocking."""
+    if not settings.google_service_account_file or not settings.google_orders_sheet_id:
+        return
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        return
+    task = loop.create_task(asyncio.to_thread(write_orders_once))
+    _tasks.add(task)
+    task.add_done_callback(_tasks.discard)
 
 
 def run_once() -> dict[str, Any]:

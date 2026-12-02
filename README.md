@@ -17,7 +17,8 @@ The adapter contains no platform-specific code. Facebook differences live in
 | F09 product/price/stock answers from the DB | `agent/app/handlers.py`, `agent/app/order_engine.py` |
 | F10/F11 COD order flow, phone/address checks, zones | `agent/app/order_engine.py` |
 | F15 owner notifications (Telegram, DB fallback) | `agent/app/notify.py` |
-| F29 style presets and greeting rule | `agent/app/composer.py`, `profiles/` |
+| F25 simple shop setup from `shop.yaml` | `shop.yaml`, `agent/app/shop_config.py` |
+| F29 style presets and greeting rule | `agent/app/style.py`, `agent/app/composer.py` |
 | F30 universal adapter + common message format | `contract/`, `adapter/` |
 | F31 policy engine (reply window, human mode) | `agent/app/policy_engine.py` |
 | F36–F38 basic Google Sheets sync and order write-back | `agent/app/google_sync.py` |
@@ -78,7 +79,7 @@ catalog/            optional CSV catalog (same columns as the Sheets templates)
 dashboard/api/      FastAPI app serving the admin router
 dashboard/web/      React + Vite owner panel
 mock_platform/      fake Graph API for the adapter test kit
-scripts/            seed, import_catalog, replay, adapter test kit
+scripts/            seed, import_catalog, replay, adapter test kit, acceptance
 infra/              docker-compose, Dockerfiles, Prometheus, Grafana, nginx
 docs/               product and engineering documentation (v8)
 ```
@@ -176,13 +177,23 @@ two halves cannot drift.
 ```bash
 make test-python    # unit tests in a python:3.12 container
 make testkit        # adapter test kit against the mock platform
+make acceptance     # 20 price/stock questions checked against the database
 make test-web       # React production build
 ```
 
 The adapter test kit checks: handshake accept/reject, signature rejection, text,
 button and comment mapping, duplicate suppression, text/button/comment sends,
 rate-limit retry, expired-token and closed-window no-retry, health, absence of
-literal secrets in profiles, and a 20-event load run.
+literal secrets in profiles, and a 20-event load run. `make acceptance` sends 20
+fresh price and stock questions through the adapter and checks every reply
+against PostgreSQL.
+
+## Shop setup
+
+`shop.yaml` is the Phase 1 owner configuration (F25): shop name, style preset,
+greeting, address style, closing line, and per-channel style overrides. It is
+applied on agent start and by `make seed`. Channel tokens never go in this file;
+they stay behind `secret://` references in `profiles/`.
 
 ## Operating notes
 
@@ -195,9 +206,12 @@ literal secrets in profiles, and a 20-event load run.
 - **Encryption:** phone numbers and addresses are encrypted with
   `DATA_ENCRYPTION_KEY`. Without a key they are stored with a `plain:` prefix
   for local development only.
-- **Google Sheets:** set the service-account file and sheet ids to enable sync;
-  otherwise the agent reads PostgreSQL only. Confirmed orders are appended once
-  (`orders.sheet_synced`).
+- **Google Sheets:** put the service-account JSON in `secrets/`, set
+  `GOOGLE_SERVICE_ACCOUNT_FILE=/srv/secrets/<file>.json` and the sheet ids to
+  enable sync; otherwise the agent reads PostgreSQL only. Catalog rows are read
+  every `GOOGLE_SYNC_INTERVAL` seconds (default 300), invalid rows are skipped
+  and audited, and a confirmed order is appended to the Orders tab immediately
+  and only once (`orders.sheet_synced`).
 - **Phase 1 scope:** voice, images, documents, payment methods other than COD,
   knowledge base, couriers and proactive follow-ups are deliberately not
   implemented yet (see `docs/21_Phase_1_Core_Agent.md`).

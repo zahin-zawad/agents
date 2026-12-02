@@ -34,6 +34,9 @@ class Runtime:
         self.tasks: list[asyncio.Task] = []
 
     async def start(self) -> None:
+        from .shop_config import apply_from_file
+
+        apply_from_file()
         await ensure_group(self.conn, settings.inbox_stream, settings.stream_group)
         await ensure_group(
             self.conn, settings.agent_jobs_stream, settings.stream_group

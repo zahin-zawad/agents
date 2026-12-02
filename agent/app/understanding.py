@@ -39,12 +39,14 @@ def _has_any(text: str, keywords: list[str]) -> bool:
 
 def _looks_like_address(text: str) -> bool:
     stripped = text.strip()
+    if not stripped:
+        return False
+    lower = stripped.lower()
+    if _has_any(lower, ADDRESS_HINTS):
+        return True
     if len(stripped) < 6:
         return False
     if "," in stripped:
-        return True
-    lower = stripped.lower()
-    if _has_any(lower, ADDRESS_HINTS):
         return True
     return any(character.isdigit() for character in stripped) and len(stripped.split()) >= 2
 
@@ -62,6 +64,8 @@ def _looks_like_name(text: str) -> str | None:
     """
     candidate = text.strip()
     if not candidate or len(candidate.split()) > 4:
+        return None
+    if _looks_like_address(candidate):
         return None
     if any(character.isdigit() for character in candidate):
         return None
@@ -181,15 +185,43 @@ def heuristic_understanding(text: str, step: str | None = None) -> Understanding
 
     name = None
     address = None
-    if step == "name" and not phone:
-        name = _looks_like_name(raw)
-    if step == "address":
-        address = raw.strip() or None
-    elif step in {"name", "phone"}:
-        # A single batch often carries a phone number and the address together.
-        rest = _without_phone(raw)
-        if _looks_like_address(rest):
-            address = rest
+    if step in {"variant", "quantity", "name", "phone", "address"}:
+        # A batch can carry several details at once ("Rahim", the phone and the
+        # address). Split it into segments and classify each one instead of
+        # looking only at the whole string.
+        segments = [
+            part.strip()
+            for part in re.split(r"[\n,]+", normalize_digits(raw))
+            if part.strip()
+        ]
+        non_phone = [cleaned for cleaned in (_without_phone(part) for part in segments) if cleaned]
+
+        # At the variant/quantity step a name is only taken from a clearly
+        # separate line, so "black polo" or "M Rahim" never becomes a name.
+        name_step = step == "name" or (step in {"variant", "quantity"} and len(segments) > 1)
+        if name_step:
+            for segment in non_phone:
+                if _looks_like_address(segment):
+                    continue
+                candidate = _looks_like_name(segment)
+                if candidate:
+                    name = candidate
+                    break
+
+        if step in {"name", "phone", "address"}:
+            if step == "address":
+                address = raw.strip() or None
+            else:
+                address_parts = [
+                    segment
+                    for segment in non_phone
+                    if segment != name
+                    and not SIZE_RE.fullmatch(segment.lower())
+                    and segment.lower() not in COLORS
+                ]
+                candidate_address = ", ".join(address_parts)
+                if candidate_address and _looks_like_address(candidate_address):
+                    address = candidate_address
 
     confidence = 0.72 if intents != ["other"] else 0.45
 

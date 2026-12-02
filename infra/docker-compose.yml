@@ -79,6 +79,14 @@ services:
       REDIS_URL: redis://redis:6379/0
       PROFILES_DIR: /srv/profiles
       DEFAULT_SHOP_ID: ${DEFAULT_SHOP_ID:-shop_01}
+      SHOP_CONFIG_FILE: /srv/shop.yaml
+      GOOGLE_SERVICE_ACCOUNT_FILE: ${GOOGLE_SERVICE_ACCOUNT_FILE:-}
+      GOOGLE_CATALOG_SHEET_ID: ${GOOGLE_CATALOG_SHEET_ID:-}
+      GOOGLE_ORDERS_SHEET_ID: ${GOOGLE_ORDERS_SHEET_ID:-}
+      GOOGLE_SYNC_INTERVAL: ${GOOGLE_SYNC_INTERVAL:-300}
+    volumes:
+      - ../shop.yaml:/srv/shop.yaml:ro
+      - ../secrets:/srv/secrets:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -133,6 +141,9 @@ services:
       DATABASE_URL: postgresql+psycopg://shop:shop@postgres:5432/shop
       REDIS_URL: redis://redis:6379/0
       PROFILES_DIR: /srv/profiles
+      SHOP_CONFIG_FILE: /srv/shop.yaml
+    volumes:
+      - ../shop.yaml:/srv/shop.yaml:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -157,6 +168,27 @@ services:
       - adapter
       - mock
       - redis
+    profiles: ["tools"]
+
+  acceptance:
+    build:
+      context: ..
+      dockerfile: infra/docker/agent.Dockerfile
+    command: ["python", "scripts/acceptance.py"]
+    environment:
+      ADAPTER_BASE_URL: http://adapter:8080
+      MOCK_URL: http://mock:8080
+      DATABASE_URL: postgresql+psycopg://shop:shop@postgres:5432/shop
+      META_APP_SECRET: ${META_APP_SECRET:-dev-meta-app-secret}
+      META_PAGE_ID: ${META_PAGE_ID:-100000000000000}
+      DEFAULT_SHOP_ID: ${DEFAULT_SHOP_ID:-shop_01}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      adapter:
+        condition: service_started
+      mock:
+        condition: service_started
     profiles: ["tools"]
 
   prometheus:
